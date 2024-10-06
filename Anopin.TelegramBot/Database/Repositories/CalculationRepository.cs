@@ -74,6 +74,15 @@ public class CalculationRepository(DatabaseContext database) : ICalculationRepos
         return balance;
     }
 
+    public async Task ReduceUserBalance(long userId, long calculationId, CancellationToken cancellationToken = default)
+    {
+        var calculation = await GetBalanceForUserAndCalculation(userId, calculationId, cancellationToken);
+        calculation.Quota -= 1;
+        
+        database.UserCalculationBalances.Update(calculation);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<Calculation>> GetAsync()
     {
         var calc = await database.Calculations.ToListAsync();
@@ -88,6 +97,7 @@ public class CalculationRepository(DatabaseContext database) : ICalculationRepos
 
     public async Task<Calculation> AddAsync(Calculation entry)
     {
+        entry.Id = 0;
         var calculation = await database.Calculations.AddAsync(entry);
         await database.SaveChangesAsync();
         return calculation.Entity;
@@ -101,6 +111,8 @@ public class CalculationRepository(DatabaseContext database) : ICalculationRepos
 
         calculation.Name = entry.Name;
         calculation.QuotaPerUser = calculation.QuotaPerUser;
+        await database.SaveChangesAsync();
+
         return calculation;
     }
 

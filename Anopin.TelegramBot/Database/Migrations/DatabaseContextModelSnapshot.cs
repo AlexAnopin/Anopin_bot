@@ -16,12 +16,87 @@ namespace Anopin.TelegramBot.Database.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.8");
 
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.Analysis", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FullText")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("full_text");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("link");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("analyses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            FullText = "Для совместимости нужны лишь ваши даты рождения.\n\nЭто краткий разбор о вашей паре, буквально один абзац подходите или нет друг другу. Также пропишу программы развода, разгула, бесплодия (если они будут).\n\n• Разбор делаю по 100% предоплате.\n• Срок готовности 1-2 дня.\n\nСтоимость 250 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Совместимость"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            FullText = "Для годового прогноза нужна лишь твоя дата рождения.\n\nЭто описание одной главной энергии года, возможные положительные и отрицательные события, рекомендации.\n\n• Прогноз делаю по 100% предоплате.\n• Срок готовности 3-5 дней.\n• По запросу смотрю ближайшие годы беременности и замужества.\n\nСтоимость 590 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Годовой прогноз"
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            FullText = "Для разбора финансов нужна лишь твоя дата рождения.\n\nУзнаешь, как в прошлой жизни обращалась с финансами. Что сейчас блокирует получение финансов, почему не получается заработать больше, через что идут деньги, рекомендации по увеличению, личный фин.код. Пропишу программы миллионера или бедности (есть или нет)\n\n• Разбор делаю по 100% предоплате.\n• Срок готовности 3-5 дней.\n\nСтоимость 1000 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Финансы"
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            FullText = "Для разбора канала отношений (почему нет отношений) нужна лишь твоя дата рождения\n\nНапишу почему не получается построить отношения, опишу твоего идеального партнера, дам рекомендации для гармонизации отношений, опишу как раскрыть сексуальность, а также, ты узнаешь где и когда можешь встретить своего мужчину.\n\n• Разбор делаю по 100% предоплате.\n• Срок готовности 3-5 дней.\n\nСтоимость 1000 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Отношения"
+                        },
+                        new
+                        {
+                            Id = 5L,
+                            FullText = "Для полной матрицы судьбы нужна лишь твоя дата рождения.\n\nВ описание разбора входит:\n\nхарактер (сильные и слабые стороны);\nкармический хвост (кем была в прошлой жизни и как сейчас это на тебя влияет);\nфинансы (откуда идут деньги, что блокирует их получение);\nталанты (твой потенциал);\nотношения (ошибки во взаимодействии с партнером, описание идеального партнера, что делать для гармонии отношений);\nпредназначение (личное и социальное);\nродовой квадрат (негативные программы рода, которые передались тебе);\nчего хочет твое сердце.\n\n• Данный разбор делаю по предоплате 1000 рублей\n• Срок готовности 3-7 дней.\n• По запросу смотрю ближайшие годы беременности и замужества.\n• Формат pdf\n• Файл около 35 листов + голосовая инструкция\n\nСтоимость 3000 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Полный разбор"
+                        },
+                        new
+                        {
+                            Id = 6L,
+                            FullText = "Для разбора детской матрицы нужна дата рождения ребенка и имя.\n\nЧто входит в разбор:\n\nописание характера ребенка\nего таланты\nподходящие кружки и секции\nрекомендации для родителей\nдля чего ребенок пришел к вам (чему он научит вас)\nошибки, которых следует избегать при общении с ребенком\nгодовой детский прогноз\n\n\nСтоимость 1500 рублей",
+                            Link = "t.me/anopinacolada",
+                            Name = "Детская матрица"
+                        });
+                });
+
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.Calculation", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasColumnName("id");
+
+                    b.Property<string>("CalculationNumbers")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("calculation_numbers");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -40,27 +115,61 @@ namespace Anopin.TelegramBot.Database.Migrations
                         new
                         {
                             Id = 1L,
+                            CalculationNumbers = "2,3,5,6,10,11,13,18,19,20,21,22",
                             Name = "Беременность",
                             QuotaPerUser = 3
                         },
                         new
                         {
                             Id = 2L,
+                            CalculationNumbers = "2,3,4,5,6,7,8,10,17,19,20,22",
                             Name = "Замужество",
                             QuotaPerUser = 3
                         },
                         new
                         {
                             Id = 3L,
+                            CalculationNumbers = "7,10,13,20,21,22",
                             Name = "Переезд",
                             QuotaPerUser = 3
                         },
                         new
                         {
                             Id = 4L,
+                            CalculationNumbers = "1,3,4,6,20,14,15,11,10,21",
                             Name = "Карьера",
                             QuotaPerUser = 3
                         });
+                });
+
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.CalculationHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<long>("CalculationId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("calculation_id");
+
+                    b.Property<string>("Request")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("request_message");
+
+                    b.Property<string>("Response")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("response_message");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("calculation_history");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.DbUser", b =>

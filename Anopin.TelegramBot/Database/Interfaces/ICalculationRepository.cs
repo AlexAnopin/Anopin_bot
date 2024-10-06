@@ -8,5 +8,5 @@ public interface ICalculationRepository : IRepository<Calculation, Calculation>
 
     Task<UserCalculationBalance> GetBalanceForUserAndCalculation(long userId, long calculationId, CancellationToken cancellationToken = default);
 
-
+    Task ReduceUserBalance(long userId, long calculationId, CancellationToken cancellationToken = default);
 }

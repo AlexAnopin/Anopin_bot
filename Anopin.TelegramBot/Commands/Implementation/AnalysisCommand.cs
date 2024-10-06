@@ -1,0 +1,45 @@
+﻿using System.Text.RegularExpressions;
+using Anopin.TelegramBot.Commands.Interfaces;
+using Anopin.TelegramBot.Database.Interfaces;
+using Anopin.TelegramBot.Utilities;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.ReplyMarkups;
+
+namespace Anopin.TelegramBot.Commands.Implementation;
+
+public class AnalysisCommand(ITelegramBotClient botClient, IAnalysisRepository analysisRepository) : ICallbackCommand
+{
+    public async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
+    {
+        if (callback.Message is not { } message)
+            return;
+
+        string callbackData = callback.Data.OrEmpty();
+        string pattern = @"(?<=:)(\d+)";
+
+        Match match = Regex.Match(callbackData, pattern);
+
+        if (!match.Success)
+            return;
+
+        var analysisId = int.Parse(match.Groups[0].Value);
+        var analysis = await analysisRepository.GetAsync(analysisId);
+        if (analysis == null)
+            return;
+
+        var textMessage = analysis.FullText;
+        var reply = new InlineKeyboardMarkup()
+            .AddButton(InlineKeyboardButton.WithUrl("Для заказа нажми сюда", analysis.Link.OrEmpty()))
+            .AddNewRow()
+            .AddButton("Назад", BotCommands.ListServices);
+
+
+        await botClient.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, replyMarkup: reply,
+            cancellationToken: cancellationToken);
+    }
+
+    // TODO can not execute as message (not enough data)
+    public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
+
+}

@@ -8,6 +8,9 @@ public static class TelegramExtensions
         IConfigurationManager configurationManager)
     {
         var token = configurationManager["Credentials"];
+        if (string.IsNullOrEmpty(token))
+            throw new NullReferenceException("Credentials is empty is application.json");
+        
         serviceCollection.AddTransient<ITelegramBotClient, TelegramBotClient>(_ => new TelegramBotClient(token));
 
         return serviceCollection;

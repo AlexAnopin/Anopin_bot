@@ -55,11 +55,11 @@ internal sealed class Receiver(
 
     private UserPipeline CreateUserPipeline(ITelegramBotClient bot, long chatId)
     {
-        var userRepository = serviceProvider.GetRequiredService<IUserRepository>();
-        var calculationRepository = serviceProvider.GetRequiredService<ICalculationRepository>();
         var info = serviceProvider.GetRequiredService<IBotInfoHolder>();
-        var escape = serviceProvider.GetRequiredService<IMarkdownEscape>();
-        var pipeline = new UserPipeline(bot, chatId, userRepository, calculationRepository, escape, info);
+        var factory = serviceProvider.GetRequiredService<ICommandFactory>();
+        var chatFactory = serviceProvider.GetRequiredService<IChatListenerFactory>();
+
+        var pipeline = new UserPipeline(chatId, bot, factory, chatFactory, info);
 
         _pipelines[chatId] = pipeline;
         return pipeline;

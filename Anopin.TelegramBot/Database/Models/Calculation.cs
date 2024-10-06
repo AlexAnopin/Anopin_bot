@@ -31,4 +31,16 @@ public class Calculation : IEntry
     [Required]
     [Column("quota_per_user")]
     public int QuotaPerUser { get; set; }
+
+
+    /// <summary>
+    /// Искомые числа для расчёта
+    /// (аналог параметра 'e' при отправке запроса на бэкенд)
+    /// Является строкой с числами от 1 до 22 через запятую.
+    ///
+    /// Например: "1,6,8,19,20"
+    /// </summary>
+    [Required]
+    [Column("calculation_numbers")]
+    public string CalculationNumbers { get; set; }
 }
