@@ -39,7 +39,7 @@ public class AnalysisCommand(ITelegramBotClient botClient, IAnalysisRepository a
             cancellationToken: cancellationToken);
     }
 
-    // TODO can not execute as message (not enough data)
+    // Can not execute as message (not enough data)
     public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
 
 }

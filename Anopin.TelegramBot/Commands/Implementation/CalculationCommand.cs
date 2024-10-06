@@ -19,7 +19,7 @@ public class CalculationCommand(
     IHttpClientFactory httpClientFactory,
     IMarkdownEscape escapeService) : ICallbackCommand
 {
-    // TODO can not execute as message (not enough data)
+    // Can not execute as message (not enough data)
     public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
