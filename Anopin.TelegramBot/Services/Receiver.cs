@@ -1,34 +1,30 @@
-﻿using Quest.TelegramBot.Interfaces;
+﻿using Anopin.TelegramBot.Database.Interfaces;
+using Anopin.TelegramBot.Interfaces;
+using Anopin.TelegramBot.Services.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Polling;
 using Telegram.Bot.Types;
 
-namespace Quest.TelegramBot.Services;
+namespace Anopin.TelegramBot.Services;
 
-internal sealed class Receiver : IUpdateHandler
+internal sealed class Receiver(
+    ILogger<IUpdateHandler> logger,
+    IUpdateParser updateParser,
+    IServiceProvider serviceProvider) : IUpdateHandler
 {
-    private readonly ILogger<IUpdateHandler> _logger;
-    private readonly IUpdateParser _updateParser;
-    private readonly Dictionary<long, UserPipeline> _pipelines;
-
-    public Receiver(ILogger<IUpdateHandler> logger, IUpdateParser updateParser)
-    {
-        _logger = logger;
-        _updateParser = updateParser;
-        _pipelines = new Dictionary<long, UserPipeline>(128);
-    }
+    private readonly Dictionary<long, UserPipeline> _pipelines = new(128);
 
     public async Task HandleErrorAsync(ITelegramBotClient botClient, Exception exception, HandleErrorSource source,
         CancellationToken cancellationToken)
     {
-        _logger.LogError(exception, "Handling error [{type}]", source);
+        logger.LogError(exception, "Handling error [{type}]", source);
 
 
         switch (exception)
         {
             case ApiRequestException apiRequestException:
-                _logger.LogError("Telegram API Error: Code #{code}\n{message}", apiRequestException.ErrorCode,
+                logger.LogError("Telegram API Error: Code #{code}\n{message}", apiRequestException.ErrorCode,
                     apiRequestException.Message);
                 break;
             case RequestException:
@@ -43,33 +39,32 @@ internal sealed class Receiver : IUpdateHandler
         CancellationToken cancellationToken
     )
     {
-        var messageInfo = _updateParser.GetInfo(update);
-        _logger.LogDebug("Receive update (type: {type}) from {user}[{id}]",
+        var messageInfo = updateParser.GetInfo(update);
+
+        if (messageInfo == null)
+            return;
+
+        logger.LogDebug("Receive update (type: {type}) from {user}[{id}]",
             update.Type,
             messageInfo.Username,
             messageInfo.ChatId);
 
-        UserPipeline? pipeline;
-        pipeline = update.Message?.Text == "/start"
-            ? CreateUserPipeline(botClient, messageInfo.ChatId)
-            : GetUserPipeline(messageInfo.ChatId);
-
-        if (pipeline == null)
-        {
-            // TODO send some message
-            return;
-        }
-
-
+        var pipeline = GetOrCreateUserPipeline(botClient, messageInfo.ChatId);
         await pipeline.ReceiveUpdate(update, cancellationToken);
     }
 
     private UserPipeline CreateUserPipeline(ITelegramBotClient bot, long chatId)
     {
-        var pipeline = new UserPipeline(bot, chatId);
+        var userRepository = serviceProvider.GetRequiredService<IUserRepository>();
+        var calculationRepository = serviceProvider.GetRequiredService<ICalculationRepository>();
+        var info = serviceProvider.GetRequiredService<IBotInfoHolder>();
+        var escape = serviceProvider.GetRequiredService<IMarkdownEscape>();
+        var pipeline = new UserPipeline(bot, chatId, userRepository, calculationRepository, escape, info);
+
         _pipelines[chatId] = pipeline;
         return pipeline;
     }
 
-    private UserPipeline? GetUserPipeline(long chatId) => _pipelines.GetValueOrDefault(chatId);
+    private UserPipeline GetOrCreateUserPipeline(ITelegramBotClient botClient, long chatId) =>
+        _pipelines.TryGetValue(chatId, out var pipeline) ? pipeline : CreateUserPipeline(botClient, chatId);
 }

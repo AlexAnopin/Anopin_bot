@@ -1,9 +1,9 @@
-﻿using Quest.TelegramBot.Models;
+﻿using Anopin.TelegramBot.Models;
 using Telegram.Bot.Types;
 
-namespace Quest.TelegramBot.Interfaces;
+namespace Anopin.TelegramBot.Interfaces;
 
 public interface IUpdateParser
 {
-    UpdateInfo GetInfo(Update telegramUpdate);
+    UpdateInfo? GetInfo(Update telegramUpdate);
 }

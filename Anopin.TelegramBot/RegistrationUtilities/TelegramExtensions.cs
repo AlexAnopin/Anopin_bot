@@ -1,6 +1,6 @@
 ﻿using Telegram.Bot;
 
-namespace Quest.TelegramBot.RegistrationUtilities;
+namespace Anopin.TelegramBot.RegistrationUtilities;
 
 public static class TelegramExtensions
 {

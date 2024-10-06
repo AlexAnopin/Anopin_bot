@@ -1,9 +1,5 @@
-﻿using Quest.TelegramBot.Interfaces;
+﻿using Telegram.Bot.Types.Enums;
 
-namespace Quest.TelegramBot.Models;
+namespace Anopin.TelegramBot.Models;
 
-public readonly struct UpdateInfo(long chatId, string? username)
-{
-    public long ChatId { get; } = chatId;
-    public string? Username { get; } = username;
-}
+public record UpdateInfo(long ChatId, string? Username, string? Message, ChatType ChatType);

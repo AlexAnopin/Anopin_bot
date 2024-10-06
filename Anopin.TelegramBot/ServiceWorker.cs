@@ -1,36 +1,35 @@
-﻿using Telegram.Bot;
+﻿using Anopin.TelegramBot.Services.Interfaces;
+using Telegram.Bot;
 using Telegram.Bot.Polling;
 
-namespace Quest.TelegramBot;
+namespace Anopin.TelegramBot;
 
-public sealed class ServiceWorker : BackgroundService
+public sealed class ServiceWorker(
+    ILogger<ServiceWorker> logger,
+    ITelegramBotClient telegramBot,
+    IUpdateHandler updateHandler,
+    IBotInfoHolder botInfoHolder) : BackgroundService
 {
-    private readonly ILogger<ServiceWorker> _logger;
-    private readonly ITelegramBotClient _telegramBot;
-    private readonly IUpdateHandler _updateHandler;
-
     private static readonly ReceiverOptions ReceiverOptions = new ReceiverOptions()
     {
         AllowedUpdates = [],
         DropPendingUpdates = true,
     };
 
-    public ServiceWorker(ILogger<ServiceWorker> logger, ITelegramBotClient telegramBot, IUpdateHandler updateHandler)
-    {
-        _logger = logger;
-        _telegramBot = telegramBot;
-        _updateHandler = updateHandler;
-    }
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Service started: {now}", DateTime.Now);
-        stoppingToken.Register(() => _logger.LogInformation("Service stopped."));
+        logger.LogInformation("Service started: {now}", DateTime.Now);
+        stoppingToken.Register(() => logger.LogInformation("Service stopped."));
 
         try
         {
-            var botInfo = await _telegramBot.GetMeAsync(stoppingToken);
-            _logger.LogInformation("Start Receive from bot: {bot_name}", botInfo.Username);
+            var botInfo = await telegramBot.GetMeAsync(stoppingToken);
+            var groupInfo = await telegramBot.GetChatAsync("@anopina_ms", cancellationToken: stoppingToken);
+
+            logger.LogInformation("Start Receive from bot: {bot_name}", botInfo.Username);
+            botInfoHolder.BotUser = botInfo;
+            botInfoHolder.ChannelInfo = groupInfo;
+            
             await ReceiveLoop(stoppingToken);
         }
         catch (TaskCanceledException)
@@ -39,7 +38,7 @@ public sealed class ServiceWorker : BackgroundService
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error when execute service");
+            logger.LogError(e, "Error when execute service");
             Environment.Exit(1);
         }
     }
@@ -50,14 +49,14 @@ public sealed class ServiceWorker : BackgroundService
         {
             try
             {
-                await _telegramBot.ReceiveAsync(
-                    updateHandler: _updateHandler,
+                await telegramBot.ReceiveAsync(
+                    updateHandler: updateHandler,
                     receiverOptions: ReceiverOptions,
                     cancellationToken: cancellationToken);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error when receive message");
+                logger.LogError(e, "Error when receive message");
                 await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
             }
         }

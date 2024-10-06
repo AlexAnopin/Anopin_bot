@@ -1,18 +1,23 @@
-﻿using Quest.TelegramBot.Interfaces;
-using Quest.TelegramBot.Models;
+﻿using Anopin.TelegramBot.Interfaces;
+using Anopin.TelegramBot.Models;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 
-namespace Quest.TelegramBot.Services;
+namespace Anopin.TelegramBot.Services;
 
 public class UpdateParser : IUpdateParser
 {
-    public UpdateInfo GetInfo(Update telegramUpdate)
+    public UpdateInfo? GetInfo(Update telegramUpdate)
     {
         return telegramUpdate switch
         {
             {Message: { } message} => GetMessageInfo(message),
-            {EditedMessage: { } message} => GetMessageInfo(message),
             {CallbackQuery: { } callbackQuery} => GetCallbackQueryInfo(callbackQuery),
+
+            // TODO skip if message was edited
+            // {EditedMessage: { } message} => GetMessageInfo(message),
+
+            
             // {InlineQuery: { } inlineQuery} => InlineQuery(inlineQuery),
             // {ChosenInlineResult: { } chosenInlineResult} => OnChosenInlineResult(chosenInlineResult),
             // {Poll: { } poll} => OnPoll(poll),
@@ -29,20 +34,17 @@ public class UpdateParser : IUpdateParser
     {
         var chatId = message.Chat.Id;
         var userMember = message.Chat.Username;
+        var userMessage = message.Text;
 
-        return new UpdateInfo(chatId, userMember);
+        return new UpdateInfo(chatId, userMember, userMessage, message.Chat.Type);
     }
 
-    private UpdateInfo GetCallbackQueryInfo(CallbackQuery callbackQuery)
+    private UpdateInfo? GetCallbackQueryInfo(CallbackQuery callbackQuery)
     {
+        // Message сообщения, которое отправил бот (у которого нажали кнопку)
         var message = callbackQuery.Message;
-        if (message != null)
-            return GetMessageInfo(message);
-
-        return new UpdateInfo();
+        return message == null ? null : GetMessageInfo(message);
     }
 
-    private UpdateInfo GetInlineQueryInfo(InlineQuery inlineQuery) => new UpdateInfo();
-
-    private UpdateInfo GetUnknownInfo() => new UpdateInfo();
+    private UpdateInfo? GetUnknownInfo() => null;
 }

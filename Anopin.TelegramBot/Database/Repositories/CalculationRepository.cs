@@ -1,0 +1,117 @@
+﻿using Anopin.TelegramBot.Database.Interfaces;
+using Anopin.TelegramBot.Database.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Anopin.TelegramBot.Database.Repositories;
+
+public class CalculationRepository(DatabaseContext database) : ICalculationRepository
+{
+    public async Task<IList<UserCalculationBalance>> GetBalanceForUser(long userId,
+        CancellationToken cancellationToken = default)
+    {
+        var allCalculations = await GetAsync();
+
+        var allUserCalculations = await database.UserCalculationBalances
+            .Where(c => c.UserId == userId)
+            .ToListAsync(cancellationToken: cancellationToken);
+
+
+        // Используем HashSet для быстрого поиска CalculationId
+        var userCalculationIds = allUserCalculations.Select(x => x.CalculationId).ToHashSet();
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            foreach (var calculation in allCalculations)
+            {
+                long id = calculation.Id;
+                if (userCalculationIds.Contains(id))
+                    continue;
+
+                var balance = new UserCalculationBalance()
+                {
+                    UserId = userId,
+                    CalculationId = id,
+                    Quota = calculation.QuotaPerUser,
+                };
+                allUserCalculations.Add(balance);
+                await database.UserCalculationBalances.AddAsync(balance, cancellationToken);
+            }
+
+            await database.Database.CommitTransactionAsync(cancellationToken);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return Array.Empty<UserCalculationBalance>();
+        }
+
+
+        await database.SaveChangesAsync(cancellationToken);
+        return allUserCalculations;
+    }
+
+    public async Task<UserCalculationBalance> GetBalanceForUserAndCalculation(long userId, long calculationId,
+        CancellationToken cancellationToken = default)
+    {
+        var userCalculations = await GetBalanceForUser(userId, cancellationToken);
+        var userBalance = userCalculations.FirstOrDefault(x => x.CalculationId == calculationId);
+
+        if (userBalance != null) return userBalance;
+
+        var calculation = await GetAsync(calculationId);
+        if (calculation == null)
+            throw new NullReferenceException($"Calculation with {calculationId} does not exists");
+
+        var balance = new UserCalculationBalance()
+        {
+            UserId = userId,
+            CalculationId = calculationId,
+            Quota = calculation.QuotaPerUser
+        };
+        await database.UserCalculationBalances.AddAsync(balance, cancellationToken);
+        await database.SaveChangesAsync(cancellationToken);
+        return balance;
+    }
+
+    public async Task<IEnumerable<Calculation>> GetAsync()
+    {
+        var calc = await database.Calculations.ToListAsync();
+        return calc;
+    }
+
+    public async Task<Calculation?> GetAsync(long byId)
+    {
+        var calculation = await database.Calculations.FindAsync(byId);
+        return calculation;
+    }
+
+    public async Task<Calculation> AddAsync(Calculation entry)
+    {
+        var calculation = await database.Calculations.AddAsync(entry);
+        await database.SaveChangesAsync();
+        return calculation.Entity;
+    }
+
+    public async Task<Calculation?> UpdateAsync(Calculation entry)
+    {
+        var calculation = await GetAsync(entry.Id);
+        if (calculation == null)
+            return calculation;
+
+        calculation.Name = entry.Name;
+        calculation.QuotaPerUser = calculation.QuotaPerUser;
+        return calculation;
+    }
+
+    public async Task<bool> DeleteAsync(int byId)
+    {
+        var calculation = await GetAsync(byId);
+        if (calculation == null)
+            return false;
+
+        database.Calculations.Remove(calculation);
+        await database.SaveChangesAsync();
+        return true;
+    }
+}
