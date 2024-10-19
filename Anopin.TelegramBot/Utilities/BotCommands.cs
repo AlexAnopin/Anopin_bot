@@ -16,4 +16,6 @@ public static class BotCommands
     public const string Analysis = "/analysis";
 
     public const string SuccessSubscribe = "/send-subscribe";
+
+    public const string DropAdmin = "/drop";
 }

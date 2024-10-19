@@ -25,6 +25,19 @@ public class UserRepository(DatabaseContext database) : IUserRepository
         return await AddAsync(newUser);
     }
 
+    public async Task<DbUser?> FindUser(string nameOrId)
+    {
+        if (int.TryParse(nameOrId, out int id))
+            return await GetAsync(id);
+
+
+        var userByName = await database.Users
+            .Where(x => x.Username != null && x.Username.Equals(nameOrId))
+            .FirstOrDefaultAsync();
+
+        return userByName;
+    }
+
     public async Task<IEnumerable<DbUser>> GetAsync()
     {
         var allUsers = await database.Users.ToListAsync();

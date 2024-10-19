@@ -39,4 +39,11 @@ public class DbUser : IEntry
     /// </summary>
     [Column("lastname")]
     public string? Lastname { get; set; }
+    
+    /// <summary>
+    /// Является ли пользователь администратором
+    /// (открываются ли для него новые команды)
+    /// </summary>
+    [Column("is_admin")]
+    public bool IsAdmin { get; set; }
 }

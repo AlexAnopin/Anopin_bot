@@ -4,6 +4,7 @@ using Anopin.TelegramBot.Utilities;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
+using File = System.IO.File;
 
 namespace Anopin.TelegramBot.Commands.Implementation;
 
@@ -12,12 +13,36 @@ public class StartMessageCommand(
     IUserRepository userRepository,
     ICalculationRepository calculationRepository) : CallbackCommandBase(telegramBot)
 {
-    protected override Task<string> GetMessageText(string? data, CancellationToken cancellationToken)
+    public override async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
     {
-        const string textMessage = "Это бот нумеролога Анопиной Юлии. Меня зовут Эна. " +
-                                   "Что хочешь рассчитать в первую очередь?";
+        const string path = "./resources/start-photo.jpg";
+        if (File.Exists(path))
+        {
+            await using var fileStream = File.OpenRead(path);
+            var fileInfo = InputFile.FromStream(fileStream, "start-picture");
 
-        return Task.FromResult(textMessage);
+            await Bot.SendPhotoAsync(message.Chat, fileInfo, cancellationToken: cancellationToken);
+        }
+
+        await base.ExecuteFromMessage(message, cancellationToken);
+    }
+
+    protected override async Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
+    {
+        var userName = string.Empty;
+        if (data != null)
+        {
+            var user = await Bot.GetChatAsync(data.Chat, cancellationToken: cancellationToken);
+            userName = user.FirstName ?? user.Username ?? string.Empty;
+        }
+
+        var textMessage = "Это бот нумеролога Анопиной Юлии. Меня зовут Эна.\n\n";
+        if (string.IsNullOrEmpty(userName))
+            textMessage += "Что хочешь рассчитать в первую очередь?";
+        else
+            textMessage += $"{userName}, что хочешь рассчитать в первую очередь?";
+
+        return textMessage;
     }
 
     protected override async Task<InlineKeyboardMarkup> GetReplyMarkup(Message message,

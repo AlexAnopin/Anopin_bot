@@ -71,12 +71,23 @@ public class CalculationCommand(
             chatListenerFactory.SetListener(chatId, GetDateChatListener(calculationId));
 
 
-            await telegramBot.EditMessageTextAsync(message.Chat,
-                message.MessageId,
-                escapeService.EscapeMarkdown(text),
-                ParseMode.MarkdownV2,
-                replyMarkup: reply,
-                cancellationToken: cancellationToken);
+            // TODO убрать фотку?
+            
+            if (message.Type == MessageType.Text)
+            {
+                await telegramBot.EditMessageTextAsync(message.Chat,
+                    message.MessageId,
+                    escapeService.EscapeMarkdown(text),
+                    ParseMode.MarkdownV2,
+                    replyMarkup: reply,
+                    cancellationToken: cancellationToken);
+            }
+            else
+            {
+                await telegramBot.DeleteMessageAsync(message.Chat, message.MessageId, cancellationToken);
+                await telegramBot.SendTextMessageAsync(message.Chat, escapeService.EscapeMarkdown(text),
+                    parseMode: ParseMode.MarkdownV2, replyMarkup: reply, cancellationToken: cancellationToken);
+            }
         }
     }
 

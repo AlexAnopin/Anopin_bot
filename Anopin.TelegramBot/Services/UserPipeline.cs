@@ -23,7 +23,7 @@ public class UserPipeline(
 
     private async Task ReceiveAsMessage(Message updateMessage, CancellationToken cancellationToken)
     {
-        var command = updateMessage.Text;
+        var command = updateMessage.Text?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
 
         // Если установлен кастомный листенер (для даты и пр.)
         var listener = chatListenerFactory.GetListener(chatId);
@@ -52,7 +52,6 @@ public class UserPipeline(
 
     private async Task ReceiveAsCallback(CallbackQuery callbackQuery, CancellationToken cancellationToken)
     {
-        // callbackData = '/check-subscribe'
         var message = callbackQuery.Message;
 
         var callbackData = callbackQuery.Data;
@@ -87,6 +86,9 @@ public class UserPipeline(
     private async Task<bool> CheckUserIsChatMember(CancellationToken cancellationToken)
     {
         // Проверка подписки
+        if (botInfoHolder.ChannelInfo == null)
+            return true;
+
         var channelId = botInfoHolder.ChannelInfo.Id;
         ChatMember chatMember =
             await telegramBot.GetChatMemberAsync(channelId, chatId, cancellationToken: cancellationToken);

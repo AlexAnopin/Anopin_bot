@@ -1,4 +1,5 @@
 ﻿using Anopin.TelegramBot.Commands.Implementation;
+using Anopin.TelegramBot.Commands.Implementation.Admin;
 using Anopin.TelegramBot.Services;
 using Anopin.TelegramBot.Services.Interfaces;
 
@@ -17,6 +18,8 @@ public static class CommandRegistration
         serviceCollection.AddScoped<CheckSubscribeMessage>();
         serviceCollection.AddScoped<SendSubscribeMessage>();
         serviceCollection.AddScoped<AnalysisCommand>();
+        
+        serviceCollection.AddScoped<DropAdminCommand>();
 
         return serviceCollection;
     }

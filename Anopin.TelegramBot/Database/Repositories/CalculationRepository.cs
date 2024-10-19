@@ -78,8 +78,24 @@ public class CalculationRepository(DatabaseContext database) : ICalculationRepos
     {
         var calculation = await GetBalanceForUserAndCalculation(userId, calculationId, cancellationToken);
         calculation.Quota -= 1;
-        
+
         database.UserCalculationBalances.Update(calculation);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ResetUserBalance(long userId, long calculationId, CancellationToken cancellationToken = default)
+    {
+        await ResetUserBalanceInternal(userId, calculationId, cancellationToken);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ResetUserBalance(long userId, CancellationToken cancellationToken = default)
+    {
+        IList<UserCalculationBalance> userBalance = await GetBalanceForUser(userId, cancellationToken);
+        foreach (var balance in userBalance)
+            await ResetUserBalanceInternal(userId, balance.CalculationId, cancellationToken);
+
+
         await database.SaveChangesAsync(cancellationToken);
     }
 
@@ -125,5 +141,17 @@ public class CalculationRepository(DatabaseContext database) : ICalculationRepos
         database.Calculations.Remove(calculation);
         await database.SaveChangesAsync();
         return true;
+    }
+
+
+    private async Task ResetUserBalanceInternal(long userId, long calculationId, CancellationToken cancellationToken)
+    {
+        var balance = await GetBalanceForUserAndCalculation(userId, calculationId, cancellationToken);
+        var calculation = await GetAsync(calculationId);
+        if (calculation == null)
+            return;
+
+        balance.Quota = calculation.QuotaPerUser;
+        database.UserCalculationBalances.Update(balance);
     }
 }

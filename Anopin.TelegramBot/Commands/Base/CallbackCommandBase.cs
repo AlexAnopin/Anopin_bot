@@ -11,7 +11,10 @@ public abstract class CallbackCommandBase(ITelegramBotClient botClient) : Comman
         if (callback.Message is not { } message)
             return;
 
-        var textMessage = await GetMessageText(callback.Data, cancellationToken);
+        // TODO костыль, чтобы передать callback data
+        message.AuthorSignature = callback.Data;
+        
+        var textMessage = await GetMessageText(message, cancellationToken);
         var reply = await GetReplyMarkup(message, cancellationToken);
 
         await Bot.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, replyMarkup: reply,

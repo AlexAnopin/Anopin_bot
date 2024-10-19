@@ -32,15 +32,28 @@ public class CalculationHistory : IEntry
     /// <summary>
     /// Сообщение на запрос (дата)
     /// </summary>
-    [Required]
     [Column("request_message")]
-    public string Request { get; set; }
+    public string? Request { get; set; }
 
 
     /// <summary>
     /// Сообщение в ответе (n-m лет)
     /// </summary>
-    [Required]
     [Column("response_message")]
-    public string Response { get; set; }
+    public string? Response { get; set; }
+
+
+    /// <summary>
+    /// Когда создано
+    /// </summary>
+    [Required]
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// Когда обновлено
+    /// </summary>
+    [Required]
+    [Column("updated_at")]
+    public DateTime UpdatedAt { get; set; }
 }

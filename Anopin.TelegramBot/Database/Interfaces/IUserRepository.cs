@@ -6,4 +6,5 @@ namespace Anopin.TelegramBot.Database.Interfaces;
 public interface IUserRepository : IRepository<DbUser, DbUser>
 {
     Task<DbUser> GetOrCreateUserFromTgUser(User user);
+    Task<DbUser?> FindUser(string nameOrId);
 }

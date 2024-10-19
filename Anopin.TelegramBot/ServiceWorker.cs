@@ -1,6 +1,7 @@
 ﻿using Anopin.TelegramBot.Services.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
+using Telegram.Bot.Types;
 
 namespace Anopin.TelegramBot;
 
@@ -29,7 +30,6 @@ public sealed class ServiceWorker(
             logger.LogInformation("Start Receive from bot: {bot_name}", botInfo.Username);
             botInfoHolder.BotUser = botInfo;
             botInfoHolder.ChannelInfo = groupInfo;
-            
             await ReceiveLoop(stoppingToken);
         }
         catch (TaskCanceledException)

@@ -45,7 +45,9 @@ public class DateChatCustomPipeline(
         {
             UserId = message.Chat.Id,
             CalculationId = CalculationId,
-            Request = date
+            Request = date,
+            CreatedAt = DateTime.Now,
+            UpdatedAt = DateTime.Now,
         });
 
         var waitMessage = await botClient.SendTextMessageAsync(message.Chat, "Подождите, уже рассчитываем...",
@@ -73,11 +75,12 @@ public class DateChatCustomPipeline(
             {
                 string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage.Message}";
 
+                history.UpdatedAt = DateTime.Now;
                 history.Response = responseMessage.Message;
                 await calculationHistoryRepository.UpdateAsync(history);
 
                 await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
-
+                
                 await botClient.SendTextMessageAsync(message.Chat, textMessage,
                     parseMode: ParseMode.Html,
                     cancellationToken: cancellationToken);

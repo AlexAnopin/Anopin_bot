@@ -1,4 +1,5 @@
 ﻿using Anopin.TelegramBot.Commands.Implementation;
+using Anopin.TelegramBot.Commands.Implementation.Admin;
 using Anopin.TelegramBot.Commands.Interfaces;
 using Anopin.TelegramBot.Services.Interfaces;
 using Anopin.TelegramBot.Utilities;
@@ -15,6 +16,7 @@ public class CommandFactory(IServiceProvider serviceProvider) : ICommandFactory
         [BotCommands.CheckSubscribe] = typeof(CheckSubscribeMessage),
         [BotCommands.Analysis] = typeof(AnalysisCommand),
         [BotCommands.SuccessSubscribe] = typeof(SendSubscribeMessage),
+        [BotCommands.DropAdmin] = typeof(DropAdminCommand),
     };
     
 

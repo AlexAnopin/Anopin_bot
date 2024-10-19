@@ -8,7 +8,7 @@ namespace Anopin.TelegramBot.Commands.Implementation;
 
 public class CheckSubscribeMessage(ITelegramBotClient botClient) : CallbackCommandBase(botClient)
 {
-    protected override Task<string> GetMessageText(string? data, CancellationToken cancellationToken)
+    protected override Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
     {
         const string textMessage = "Привет! давай для начала проверим твою подписку на мой канал";
         return Task.FromResult(textMessage);
