@@ -1,0 +1,27 @@
+﻿@page
+@model Anopin.TelegramBot.Web.Pages.Calculations.IndexModel
+@{
+    ViewData["Title"] = "Список расчётов";
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID расчёта</th>
+            <th>Наименование</th>
+            <th>Кол-во по умолчанию для новых пользователей</th>
+            <th>Цифры для расчёта</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Calculations)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Name</td>
+                <td>@user.QuotaPerUser</td>
+                <td>@user.CalculationNumbers</td>
+            </tr>
+        }
+    </tbody>
+</table>

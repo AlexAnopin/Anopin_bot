@@ -1,0 +1,48 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Anopin.TelegramBot.Web.Utilities
+@using Anopin.TelegramBot.Database.Models
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@if (SignInManager.IsSignedIn(User) && ViewContext.RouteData.Values["area"]?.ToString() != "Identity")
+{
+    <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+        <div class="position-sticky pt-3">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="/DbUsers/Index">
+                        <i class="bi bi-people"></i> Пользователи
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="/Analysis/Index">
+                        <i class="bi bi-file-earmark-text"></i> Услуги
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="/Calculations/Index">
+                        <i class="bi bi-calculator"></i> Расчёты
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="/Calculations/Index">
+                        <i class="bi bi-list-check"></i> Остатки по расчётам
+                    </a>
+                </li>
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Admin" asp-page="/Users/Index"><i class="bi bi-person"></i> Пользователи</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Admin" asp-page="/Roles/Index"><i class="bi bi-shield-lock"></i> Роли</a>
+                    </li>
+                }
+                <!-- Добавьте другие пункты меню по необходимости -->
+            </ul>
+        </div>
+    </nav>
+}

@@ -1,0 +1,29 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Список пользователей";
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID в telegram</th>
+            <th>@@telegram ник</th>
+            <th>Имя</th>
+            <th>Фамилия</th>
+            <th>Админка</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Username</td>
+                <td>@user.Firstname</td>
+                <td>@user.Lastname</td>
+                <td>@user.IsAdmin</td>
+            </tr>
+        }
+    </tbody>
+</table>

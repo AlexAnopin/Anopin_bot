@@ -1,0 +1,27 @@
+﻿@page
+@model Anopin.TelegramBot.Web.Pages.Analysis.IndexModel
+@{
+    ViewData["Title"] = "Список услуг";
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID услуги</th>
+            <th>Наименование</th>
+            <th>Описание</th>
+            <th>Ссылка на кнопке</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Analyses)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Name</td>
+                <td>@user.FullText</td>
+                <td>@user.Link</td>
+            </tr>
+        }
+    </tbody>
+</table>
