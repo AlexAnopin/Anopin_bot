@@ -13,7 +13,8 @@ var builder = Host.CreateApplicationBuilder(args);
 
 
 var connectionString = builder.Configuration.GetConnectionString("Default");
-builder.Services.AddDbContext<DatabaseContext>(opt => opt.UseSqlite(connectionString));
+Console.WriteLine(connectionString);
+builder.Services.AddDbContext<DatabaseContext>(opt => opt.UseNpgsql(connectionString));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICalculationRepository, CalculationRepository>();
 builder.Services.AddScoped<IAnalysisRepository, AnalysisRepository>();

@@ -10,7 +10,7 @@ public class DbDesign : IDesignTimeDbContextFactory<DatabaseContext>
     public DatabaseContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<DatabaseContext>();
-        options.UseSqlite("Data Source=chat-bot.database;Cache=Shared");
+        options.UseNpgsql("Host=192.168.31.162;Port=5432;Userid=anopinbotuser;Password=6LGyXq;Database=anopin.bot");
         return new DatabaseContext(options.Options);
     }
 }
