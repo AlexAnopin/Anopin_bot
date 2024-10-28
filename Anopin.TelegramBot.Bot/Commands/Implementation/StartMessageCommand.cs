@@ -1,4 +1,5 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Base;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
@@ -12,6 +13,7 @@ namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 public class StartMessageCommand(
     ITelegramBotClient telegramBot,
     IUserRepository userRepository,
+    IChatListenerFactory chatListenerFactory,
     ICalculationRepository calculationRepository) : CallbackCommandBase(telegramBot)
 {
     public override async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
@@ -25,17 +27,21 @@ public class StartMessageCommand(
             await Bot.SendPhotoAsync(message.Chat, fileInfo, cancellationToken: cancellationToken);
         }
 
+        chatListenerFactory.ClearListener(message.Chat.Id);
         await base.ExecuteFromMessage(message, cancellationToken);
     }
 
     protected override async Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
     {
         var userName = string.Empty;
+
         if (data != null)
         {
             var user = await Bot.GetChatAsync(data.Chat, cancellationToken: cancellationToken);
             userName = user.FirstName ?? user.Username ?? string.Empty;
+            chatListenerFactory.ClearListener(data.Chat.Id);
         }
+
 
         var textMessage = "Это бот нумеролога Анопиной Юлии. Меня зовут Эна.\n\n";
         if (string.IsNullOrEmpty(userName))

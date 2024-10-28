@@ -14,6 +14,7 @@ internal sealed class CalculationRepository(DatabaseContext database) : ICalcula
 
         var allUserCalculations = await database.UserCalculationBalances
             .Where(c => c.UserId == userId)
+            .OrderBy(a => a.Id)
             .ToListAsync(cancellationToken: cancellationToken);
 
 
@@ -102,7 +103,7 @@ internal sealed class CalculationRepository(DatabaseContext database) : ICalcula
 
     public async Task<IEnumerable<Calculation>> GetAsync()
     {
-        var calc = await database.Calculations.ToListAsync();
+        var calc = await database.Calculations.OrderBy(a => a.Id).ToListAsync();
         return calc;
     }
 
@@ -133,7 +134,7 @@ internal sealed class CalculationRepository(DatabaseContext database) : ICalcula
         return calculation;
     }
 
-    public async Task<bool> DeleteAsync(int byId)
+    public async Task<bool> DeleteAsync(long byId)
     {
         var calculation = await GetAsync(byId);
         if (calculation == null)

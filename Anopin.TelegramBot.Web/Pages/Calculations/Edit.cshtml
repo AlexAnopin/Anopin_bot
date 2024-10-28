@@ -1,0 +1,39 @@
+﻿@page "{id:long?}"
+@model Anopin.TelegramBot.Web.Pages.Calculations.EditModel
+
+@{
+    ViewData["Title"] = Model.Input.Id == null ? "Добавить расчёт" : "Изменить расчёт";
+}
+
+<form method="post" class="">
+    <div class="form-group d-none">
+        <label asp-for="Input.Id"></label>
+        <input asp-for="Input.Id" class="form-control"/>
+        <span asp-validation-for="Input.Id" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.Name"></label>
+        <input asp-for="Input.Name" class="form-control"/>
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.QuotaPerUser"></label>
+        <input asp-for="Input.QuotaPerUser" class="form-control"/>
+        <span asp-validation-for="Input.QuotaPerUser" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.Numbers">Числа для расчёта</label>
+        <input asp-for="Input.Numbers" class="form-control"/>
+        <span asp-validation-for="Input.Numbers" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a asp-page="./Index" class="btn btn-secondary">Отмена</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

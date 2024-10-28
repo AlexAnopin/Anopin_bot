@@ -41,6 +41,8 @@ public static class Registration
                 options.SignIn.RequireConfirmedEmail = false;
                 options.User.RequireUniqueEmail = false;
                 options.SignIn.RequireConfirmedAccount = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();

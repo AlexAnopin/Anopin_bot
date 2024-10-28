@@ -40,7 +40,7 @@ internal sealed class UserRepository(DatabaseContext database) : IUserRepository
 
     public async Task<IEnumerable<DbUser>> GetAsync()
     {
-        var allUsers = await database.Users.ToListAsync();
+        var allUsers = await database.Users.OrderBy(a => a.Id).ToListAsync();
         return allUsers;
     }
 
@@ -73,7 +73,7 @@ internal sealed class UserRepository(DatabaseContext database) : IUserRepository
         return user;
     }
 
-    public async Task<bool> DeleteAsync(int byId)
+    public async Task<bool> DeleteAsync(long byId)
     {
         var user = await GetAsync(byId);
         if (user == null)

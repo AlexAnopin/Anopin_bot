@@ -6,24 +6,47 @@
 
 <table class="table">
     <thead>
-        <tr>
-            <th>ID в telegram</th>
-            <th>@@telegram ник</th>
-            <th>Имя</th>
-            <th>Фамилия</th>
-            <th>Админка</th>
-        </tr>
+    <tr>
+        <th>ID в telegram</th>
+        <th>@@telegram ник</th>
+        <th>Имя</th>
+        <th>Фамилия</th>
+        <th>Админка</th>
+        <th></th>
+    </tr>
     </thead>
     <tbody>
-        @foreach (var user in Model.Users)
-        {
-            <tr>
-                <td>@user.Id</td>
-                <td>@user.Username</td>
-                <td>@user.Firstname</td>
-                <td>@user.Lastname</td>
-                <td>@user.IsAdmin</td>
-            </tr>
-        }
+    @foreach (var user in Model.Items)
+    {
+        <tr>
+            <td>@user.Id</td>
+            <td>@user.Username</td>
+            <td>@user.Firstname</td>
+            <td>@user.Lastname</td>
+            <td>@user.IsAdmin</td>
+            <td class="text-end">
+                <!-- Кнопка с действиями -->
+                <div class="dropdown">
+                    <button class="btn btn-link p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" asp-page="/CalculationBalances/Index" asp-route-id="@user.Id" style="cursor: pointer;">
+                                <i class="bi bi-list-check"></i> Остатки
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-page="/CalculationHistories/Index" asp-route-id="@user.Id" style="cursor: pointer;">
+                                <i class="bi bi-clock-history"></i> История расчётов
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </td>
+        </tr>
+    }
     </tbody>
 </table>
+
+<partial name="Shared/_Pagination" model="Model.Pagination"/>

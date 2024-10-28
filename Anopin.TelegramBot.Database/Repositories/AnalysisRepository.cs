@@ -9,7 +9,10 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
 {
     public async Task<IEnumerable<Analysis>> GetAsync()
     {
-        var analyses = await database.Analyses.ToListAsync();
+        var analyses = await database.Analyses
+            .OrderBy(a => a.Id)
+            .ToListAsync();
+        
         return analyses;
     }
 
@@ -42,7 +45,7 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
         return analysis;
     }
 
-    public async Task<bool> DeleteAsync(int byId)
+    public async Task<bool> DeleteAsync(long byId)
     {
         var analysis = await GetAsync(byId);
         if (analysis == null)

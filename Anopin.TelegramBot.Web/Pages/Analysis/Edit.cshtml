@@ -1,0 +1,59 @@
+﻿@page "{id:long?}"
+@model Anopin.TelegramBot.Web.Pages.Analysis.EditModel
+
+@{
+    ViewData["Title"] = Model.Input.Id == null ? "Добавить услугу" : "Изменить услугу";
+}
+<form method="post">
+    <div class="form-group d-none">
+        <label asp-for="Input.Id" class="control-label"></label>
+        <input asp-for="Input.Id" class="form-control"/>
+        <span asp-validation-for="Input.Id" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.Name" class="control-label"></label>
+        <input asp-for="Input.Name" class="form-control"/>
+        <span asp-validation-for="Input.Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.Link" class="control-label"></label>
+        <input asp-for="Input.Link" class="form-control"/>
+        <span asp-validation-for="Input.Link" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+
+        <span class="text-muted">Перед вводом текста, ознакомьтесь с памяткой:</span>
+        <div class="mb-2">
+            <pre><code>&lt;b&gt;Жирный&lt;/b&gt;, &lt;strong&gt;Жирный&lt;/strong&gt;
+&lt;i&gt;Наклонный&lt;/i&gt;, &lt;em&gt;Наклонный&lt;/em&gt;
+&lt;u&gt;Подчеркнутый&lt;/u&gt;, &lt;ins&gt;Подчеркнутый&lt;/ins&gt;
+&lt;s&gt;Зачеркнутый&lt;/s&gt;, &lt;strike&gt;Зачеркнутый&lt;/strike&gt;, &lt;del&gt;Зачеркнутый&lt;/del&gt;
+&lt;span class=&quot;tg-spoiler&quot;&gt;Спойлер&lt;/span&gt;, &lt;tg-spoiler&gt;Спойлер&lt;/tg-spoiler&gt;
+&lt;b&gt;bold &lt;i&gt;italic bold &lt;s&gt;italic bold strikethrough &lt;span class=&quot;tg-spoiler&quot;&gt;italic bold strikethrough spoiler&lt;/span&gt;&lt;/s&gt; &lt;u&gt;underline italic bold&lt;/u&gt;&lt;/i&gt; bold&lt;/b&gt;
+&lt;a href=&quot;http://www.example.com/&quot;&gt;inline URL&lt;/a&gt;
+&lt;a href=&quot;tg://user?id=123456789&quot;&gt;inline mention of a user&lt;/a&gt;
+&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;<img class="emoji" src="//telegram.org/img/emoji/40/F09F918D.png" width="20" height="20" alt="👍" />&lt;/tg-emoji&gt;
+&lt;code&gt;inline fixed-width code&lt;/code&gt;
+&lt;pre&gt;pre-formatted fixed-width code block&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-python&quot;&gt;pre-formatted fixed-width code block written in the Python programming language&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote&gt;Block quotation started\nBlock quotation continued\nThe last line of the block quotation&lt;/blockquote&gt;
+&lt;blockquote expandable&gt;Expandable block quotation started\nExpandable block quotation continued\nExpandable block quotation continued\nHidden by default part of the block quotation started\nExpandable block quotation continued\nThe last line of the block quotation&lt;/blockquote&gt;</code></pre>
+
+        </div>
+        <label asp-for="Input.FullText" class="control-label"></label>
+        <textarea asp-for="Input.FullText" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Input.FullText" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

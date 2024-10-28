@@ -21,16 +21,16 @@ public class UserCalculationBalance
     /// Идентификатор пользователя
     /// </summary>
     [Required]
-    [ForeignKey("users")]
     [Column("user_id")]
+    [ForeignKey("users")]
     public long UserId { get; set; }
 
     /// <summary>
     /// Идентификатор расчётов
     /// </summary>
     [Required]
-    [ForeignKey("calculations")]
     [Column("calculation_id")]
+    [ForeignKey("calculations")]
     public long CalculationId { get; set; }
 
     /// <summary>

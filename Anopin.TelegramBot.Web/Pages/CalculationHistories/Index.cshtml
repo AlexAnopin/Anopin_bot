@@ -1,0 +1,30 @@
+﻿@page "{id:long?}"
+@model IndexModel
+@{
+    ViewData["Title"] = $"История расчётов для @{Model.DbUser.Username}";
+}
+<table class="table">
+    <thead>
+    <tr>
+        <th>Наименование расчёта</th>
+        <th>Запрос</th>
+        <th>Ответ</th>
+        <th>Дата и время запроса</th>
+        <th>Дата и время ответа</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var history in Model.Histories)
+    {
+        <tr>
+            <td>@history.Calculation.Name</td>
+            <td>@history.Request</td>
+            <td>@history.Response</td>
+            <td>@history.CreatedAt.ToLocalTime().ToString("g")</td>
+            <td>@history.UpdatedAt.ToLocalTime().ToString("g")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<partial name="Shared/_Pagination" model="Model.Pagination"/>

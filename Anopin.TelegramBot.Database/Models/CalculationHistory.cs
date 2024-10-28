@@ -20,6 +20,7 @@ public class CalculationHistory : IEntry
     /// </summary>
     [Required]
     [Column("user_id")]
+    [ForeignKey("users")]
     public long UserId { get; set; }
 
     /// <summary>
@@ -27,20 +28,23 @@ public class CalculationHistory : IEntry
     /// </summary>
     [Required]
     [Column("calculation_id")]
+    [ForeignKey("calculations")]
     public long CalculationId { get; set; }
 
     /// <summary>
     /// Сообщение на запрос (дата)
     /// </summary>
     [Column("request_message")]
-    public string? Request { get; set; }
+    [MaxLength(64)]
+    public required string? Request { get; set; }
 
 
     /// <summary>
     /// Сообщение в ответе (n-m лет)
     /// </summary>
     [Column("response_message")]
-    public string? Response { get; set; }
+    [MaxLength(64)]
+    public required string? Response { get; set; }
 
 
     /// <summary>
@@ -56,4 +60,14 @@ public class CalculationHistory : IEntry
     [Required]
     [Column("updated_at")]
     public DateTime UpdatedAt { get; set; }
+
+    /// <summary>
+    /// Связь с сущностью User
+    /// </summary>
+    public virtual DbUser User { get; set; } = null!;
+
+    /// <summary>
+    /// Связь с сущностью Calculation
+    /// </summary>
+    public virtual Calculation Calculation { get; set; } = null!;
 }

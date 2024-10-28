@@ -1,0 +1,36 @@
+﻿@page "{id:long?}"
+@model Anopin.TelegramBot.Web.Pages.CalculationBalances.IndexModel
+@{
+    ViewData["Title"] = $"Остатки по расчётам для пользователя @{Model.DbUser.Username}";
+}
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>ID услуги</th>
+        <th>Наименование услуги</th>
+        <th>Остатки</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var balance in Model.UserBalance)
+    {
+        <tr>
+            <td>@balance.CalculationId</td>
+            <td>@balance.Calculation.Name</td>
+            <td>@balance.Quota</td>
+            <td>
+                <!-- Кнопка сброса, вызывающая метод OnPostResetAsync -->
+                <form method="post" asp-page-handler="Reset">
+                    <input type="hidden" name="userId" value="@balance.UserId"/>
+                    <input type="hidden" name="calculationId" value="@balance.CalculationId"/>
+                    <button type="submit" class="btn btn-warning btn-sm">Сбросить</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<partial name="Shared/_Pagination" model="Model.Pagination"/>

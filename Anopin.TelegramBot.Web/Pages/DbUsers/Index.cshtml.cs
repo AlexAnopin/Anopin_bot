@@ -1,13 +1,23 @@
 ﻿using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using Anopin.TelegramBot.Web.PageModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Anopin.TelegramBot.Web.Pages.DbUsers;
 
-public class IndexModel(IUserRepository userRepository) : PageModel
+[Authorize(Policy = Roles.ReadPolicy)]
+public class IndexModel(IUserRepository userRepository) : PaginatedPageModel<DbUser>
 {
-    public IEnumerable<DbUser> Users { get; set; } = default!;
+    [BindProperty(SupportsGet = true)] 
+    public int PageNumber { get; set; } = 1;
 
-    public async Task OnGetAsync() =>
-        Users = await userRepository.GetAsync();
+    public IEnumerable<DbUser> Items { get; set; } = Enumerable.Empty<DbUser>();
+
+    public async Task OnGetAsync()
+    {
+        var users  = await userRepository.GetAsync();
+        var usersQuery = users.AsQueryable();
+        Items = GetPaginatedItems(usersQuery, PageNumber);        
+    }
 }

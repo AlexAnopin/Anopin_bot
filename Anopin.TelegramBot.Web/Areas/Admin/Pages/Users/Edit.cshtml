@@ -1,0 +1,63 @@
+﻿@page
+@model Anopin.TelegramBot.Web.Areas.Admin.Pages.Users.EditModel
+
+@{
+    ViewData["Title"] = Model.Input.Id == null ? "Создать пользователя" : "Изменить пользователя";
+}
+<h2>@ViewData["Title"]</h2>
+
+<form method="post">
+        <div class="form-group d-none">
+            <label asp-for="Input.Id"></label>
+            <input asp-for="Input.Id" class="form-control" />
+            <span asp-validation-for="Input.Id" class="text-danger"></span>
+        </div>
+    
+    <div class="form-group">
+        <label asp-for="Input.UserName"></label>
+        <input asp-for="Input.UserName" class="form-control"/>
+        <span asp-validation-for="Input.UserName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" class="form-control"/>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Input.Password">Пароль</label>
+        <input asp-for="Input.Password" id="Password" class="form-control"/>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+        <button type="button" id="generatePasswordButton" class="btn btn-secondary mt-2">Сгенерировать пароль</button>
+    </div>
+
+    <div class="form-group">
+        <label>Роли</label>
+        <div>
+            @foreach (var role in Model.AvailableRoles)
+            {
+                <div class="form-check form-check-inline">
+                    <input type="checkbox" name="Input.Roles" class="form-check-input" value="@role"
+                           @(Model.Input.Roles.Contains(role) ? "checked" : "")/>
+                    <label class="form-check-label">@role</label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a asp-page="./Index" class="btn btn-secondary">Отмена</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+        <script>
+            document.getElementById("generatePasswordButton").addEventListener("click", function () {
+                // Генерация случайного пароля длиной 8 символов
+                let randomPassword = Math.random().toString(36).slice(-8);
+                document.getElementById("Password").value = randomPassword;
+            });
+        </script>
+}

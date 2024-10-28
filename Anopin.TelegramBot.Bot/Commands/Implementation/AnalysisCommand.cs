@@ -4,6 +4,7 @@ using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation;
@@ -35,11 +36,11 @@ public class AnalysisCommand(ITelegramBotClient botClient, IAnalysisRepository a
             .AddButton("Назад", BotCommands.ListServices);
 
 
-        await botClient.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, replyMarkup: reply,
+        await botClient.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, ParseMode.Html,
+            replyMarkup: reply,
             cancellationToken: cancellationToken);
     }
 
     // Can not execute as message (not enough data)
     public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
-
 }

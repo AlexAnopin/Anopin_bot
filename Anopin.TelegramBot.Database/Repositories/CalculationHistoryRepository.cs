@@ -7,9 +7,18 @@ namespace Anopin.TelegramBot.Database.Repositories;
 
 internal sealed class CalculationHistoryRepository(DatabaseContext database) : ICalculationHistoryRepository
 {
+    public async Task<IList<CalculationHistory>> GetUserHistory(long userId,
+        CancellationToken cancellationToken = default) =>
+        await database.CalculationHistories.Where(x => x.UserId == userId)
+            .OrderBy(a => a.Id)
+            .ToListAsync(cancellationToken: cancellationToken);
+
     public async Task<IEnumerable<CalculationHistory>> GetAsync()
     {
-        var history = await database.CalculationHistories.ToListAsync();
+        var history = await database.CalculationHistories
+            .OrderBy(a => a.Id)
+            .ToListAsync();
+        
         return history;
     }
 
@@ -43,7 +52,7 @@ internal sealed class CalculationHistoryRepository(DatabaseContext database) : I
         return history;
     }
 
-    public async Task<bool> DeleteAsync(int byId)
+    public async Task<bool> DeleteAsync(long byId)
     {
         var history = await GetAsync(byId);
         if (history == null)

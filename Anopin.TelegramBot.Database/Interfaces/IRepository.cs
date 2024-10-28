@@ -66,5 +66,5 @@ public interface IRepository<in TMutableEntry, TEntry>
     /// </summary>
     /// <param name="byId">Существует id записи</param>
     /// <returns>true - если запись удалена успешно</returns>
-    Task<bool> DeleteAsync(int byId);
+    Task<bool> DeleteAsync(long byId);
 }

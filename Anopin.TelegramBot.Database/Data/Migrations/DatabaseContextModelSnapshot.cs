@@ -170,11 +170,13 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("Request")
-                        .HasColumnType("text")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
                         .HasColumnName("request_message");
 
                     b.Property<string>("Response")
-                        .HasColumnType("text")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
                         .HasColumnName("response_message");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -186,6 +188,10 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasColumnName("user_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CalculationId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("calculation_history");
                 });
@@ -245,6 +251,25 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("user_balance_calculation");
+                });
+
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.CalculationHistory", b =>
+                {
+                    b.HasOne("Anopin.TelegramBot.Database.Models.Calculation", "Calculation")
+                        .WithMany()
+                        .HasForeignKey("CalculationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Anopin.TelegramBot.Database.Models.DbUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Calculation");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.UserCalculationBalance", b =>

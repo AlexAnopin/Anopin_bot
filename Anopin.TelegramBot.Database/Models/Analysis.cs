@@ -13,7 +13,7 @@ public class Analysis : IEntry
     [Key]
     [Required]
     [Column("id")]
-    public required long Id { get; set; }
+    public long Id { get; set; }
 
     /// <summary>
     /// Наименование услуги

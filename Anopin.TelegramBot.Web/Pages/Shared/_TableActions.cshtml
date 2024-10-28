@@ -1,0 +1,18 @@
+﻿@model IEnumerable<Anopin.TelegramBot.Web.PageModels.ActionsModel>
+
+<!-- Кнопка с действиями -->
+<div class="dropdown">
+    <button class="btn btn-link p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-three-dots"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        @foreach (var item in Model)
+        {
+            <li>
+                <a class="dropdown-item" asp-page="@item.AspPage" asp-route-id="@item.AspRouteId" style="cursor: pointer;">
+                    <i class="bi @item.BootstrapIconClass"></i> @item.ActionName
+                </a>
+            </li>
+        }
+    </ul>
+</div>

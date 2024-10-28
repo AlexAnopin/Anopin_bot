@@ -1,0 +1,16 @@
+﻿@page "{id:long}"
+@model Anopin.TelegramBot.Web.Pages.Calculations.DeleteModel
+
+@{
+    ViewData["Title"] = "Удаление записи";
+}
+
+<div class="alert alert-warning" role="alert">
+    <strong>Внимание!</strong> Удаление этой записи приведет к удалению всех связанных с ней записей. Вы уверены, что хотите продолжить?
+</div>
+
+<form method="post">
+    <input type="hidden" asp-for="Id"/>
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-page="./Index" class="btn btn-secondary">Отмена</a>
+</form>

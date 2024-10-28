@@ -1,8 +1,6 @@
 using Anopin.TelegramBot.Bot.RegistrationUtilities;
 using Anopin.TelegramBot.Database;
-using Anopin.TelegramBot.Database.Utilities;
 using Anopin.TelegramBot.Web.Utilities;
-using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
