@@ -23,6 +23,9 @@ builder.Services.AddBotCommands();
 builder.Services.AddBotPipeline();
 builder.Services.AddTelegramBot(builder.Configuration);
 
+// Add logging
+builder.Services.AddSerilog(builder.Configuration);
+
 // Web
 builder.Services.AddRoles();
 
