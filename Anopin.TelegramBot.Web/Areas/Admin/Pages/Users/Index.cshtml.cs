@@ -15,8 +15,6 @@ public class IndexModel(
     ApplicationDbContext dbContext,
     UserManager<IdentityUser> userManager) : PaginatedPageModel<UserWithRoles>
 {
-    [BindProperty(SupportsGet = true)] public int PageNumber { get; set; } = 1;
-
     public IEnumerable<UserWithRoles> Users { get; set; } = Enumerable.Empty<UserWithRoles>();
 
     public async Task OnGetAsync()

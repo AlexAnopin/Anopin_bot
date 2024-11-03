@@ -15,6 +15,9 @@ public static class PipelineRegistration
         serviceCollection.AddScoped<IMarkdownEscape, MarkdownEscape>();
         serviceCollection.AddScoped<IUpdateHandler, Receiver>();
 
+
+        serviceCollection.AddScoped<IBotNotification, BotNotification>();
+
         serviceCollection.AddHostedService<ServiceWorker>();
 
         return serviceCollection;

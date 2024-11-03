@@ -125,13 +125,12 @@ internal sealed class CalculationRepository(DatabaseContext database) : ICalcula
     {
         var calculation = await GetAsync(entry.Id);
         if (calculation == null)
-            return calculation;
+            return null;
 
-        calculation.Name = entry.Name;
-        calculation.QuotaPerUser = calculation.QuotaPerUser;
+        database.Calculations.Update(entry);
         await database.SaveChangesAsync();
 
-        return calculation;
+        return entry;
     }
 
     public async Task<bool> DeleteAsync(long byId)

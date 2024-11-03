@@ -2,7 +2,7 @@
 
 namespace Anopin.TelegramBot.Database.Interfaces;
 
-public interface IAnalysisRepository : IRepository<Analysis, Analysis>
+public interface IAnalysisRepository : IRepository<Analysis>
 {
     
 }

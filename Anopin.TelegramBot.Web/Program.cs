@@ -1,6 +1,7 @@
 using Anopin.TelegramBot.Bot.RegistrationUtilities;
 using Anopin.TelegramBot.Database;
 using Anopin.TelegramBot.Web.Utilities;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseSerilogRequestLogging();
 
 app.UseRouting();
 

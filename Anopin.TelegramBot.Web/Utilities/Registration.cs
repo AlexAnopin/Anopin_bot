@@ -17,20 +17,11 @@ public static class Registration
 
     public static IServiceCollection AddSerilog(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
-        serviceCollection.AddSerilog((services, lc) => lc
+       serviceCollection.AddSerilog((services, lc) => lc
             .ReadFrom.Configuration(configuration)
             .ReadFrom.Services(services)
             .Enrich.FromLogContext()
-            .WriteTo.Console()
-            .WriteTo.File(
-                System.IO.Path.Combine("LogFiles", "log.txt"),
-                rollingInterval: RollingInterval.Day,
-                fileSizeLimitBytes: 10 * 1024 * 1024,
-                retainedFileCountLimit: 2,
-                rollOnFileSizeLimit: true,
-                shared: true,
-                flushToDiskInterval: TimeSpan.FromSeconds(10)));
-
+            .WriteTo.Console());
 
         return serviceCollection;
     }

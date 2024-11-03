@@ -8,7 +8,6 @@ namespace Anopin.TelegramBot.Web.Pages.CalculationBalances;
 public class IndexModel(IUserRepository userRepository, ICalculationRepository calculationRepository)
     : PaginatedPageModel<UserCalculationBalance>
 {
-    [BindProperty(SupportsGet = true)] public int PageNumber { get; set; } = 1;
     public IEnumerable<UserCalculationBalance> UserBalance { get; set; } = Enumerable.Empty<UserCalculationBalance>();
 
     public DbUser DbUser { get; set; } = default!;

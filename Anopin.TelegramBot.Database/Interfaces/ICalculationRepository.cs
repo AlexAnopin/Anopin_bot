@@ -2,7 +2,7 @@
 
 namespace Anopin.TelegramBot.Database.Interfaces;
 
-public interface ICalculationRepository : IRepository<Calculation, Calculation>
+public interface ICalculationRepository : IRepository<Calculation>
 {
     Task<IList<UserCalculationBalance>> GetBalanceForUser(long userId, CancellationToken cancellationToken = default);
 

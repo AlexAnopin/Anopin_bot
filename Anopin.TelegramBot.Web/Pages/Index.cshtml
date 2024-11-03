@@ -3,7 +3,7 @@
 @using Anopin.TelegramBot.Database.Models
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Главная";
     string welcome = User.IsInRole(Roles.Admin) ? "Здарова, Админ!" : "Здарова, заебал";
 }
 

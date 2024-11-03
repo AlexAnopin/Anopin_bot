@@ -12,7 +12,7 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
         var analyses = await database.Analyses
             .OrderBy(a => a.Id)
             .ToListAsync();
-        
+
         return analyses;
     }
 
@@ -37,12 +37,9 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
         if (analysis == null)
             return null;
 
-        analysis.Name = entry.Name;
-        analysis.FullText = entry.FullText;
-        analysis.Link = entry.Link;
+        database.Analyses.Update(entry);
         await database.SaveChangesAsync();
-
-        return analysis;
+        return entry;
     }
 
     public async Task<bool> DeleteAsync(long byId)

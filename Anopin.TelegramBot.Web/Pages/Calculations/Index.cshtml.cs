@@ -9,7 +9,6 @@ namespace Anopin.TelegramBot.Web.Pages.Calculations;
 [Authorize(Policy = Roles.ReadPolicy)]
 public class IndexModel(ICalculationRepository repository) : PaginatedPageModel<Calculation>
 {
-    [BindProperty(SupportsGet = true)] public int PageNumber { get; set; } = 1;
     public IEnumerable<Calculation> Calculations { get; set; } = Enumerable.Empty<Calculation>();
 
     public async Task OnGetAsync()

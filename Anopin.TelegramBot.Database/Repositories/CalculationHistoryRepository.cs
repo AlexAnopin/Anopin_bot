@@ -39,17 +39,11 @@ internal sealed class CalculationHistoryRepository(DatabaseContext database) : I
     {
         var history = await GetAsync(entry.Id);
         if (history == null)
-            return history;
+            return null;
 
-        history.CalculationId = entry.CalculationId;
-        history.Request = entry.Request;
-        history.Response = entry.Response;
-        history.UserId = entry.UserId;
-
-        database.CalculationHistories.Update(history);
+        database.CalculationHistories.Update(entry);
         await database.SaveChangesAsync();
-
-        return history;
+        return entry;
     }
 
     public async Task<bool> DeleteAsync(long byId)

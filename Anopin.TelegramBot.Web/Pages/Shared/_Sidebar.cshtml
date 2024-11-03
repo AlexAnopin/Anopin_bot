@@ -27,6 +27,12 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link" asp-page="/Notifications/Index">
+                        <i class="bi bi-alarm"></i> Пуш-уведомления
+                    </a>
+                </li>
+
                 @if (User.IsInRole(Roles.Admin))
                 {
                     <li class="nav-item">

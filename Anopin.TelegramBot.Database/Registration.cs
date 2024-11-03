@@ -21,6 +21,7 @@ public static class Registration
         serviceCollection.AddScoped<ICalculationRepository, CalculationRepository>();
         serviceCollection.AddScoped<IAnalysisRepository, AnalysisRepository>();
         serviceCollection.AddScoped<ICalculationHistoryRepository, CalculationHistoryRepository>();
+        serviceCollection.AddScoped<INotificationRepository, NotificationRepository>();
 
         return serviceCollection;
     }

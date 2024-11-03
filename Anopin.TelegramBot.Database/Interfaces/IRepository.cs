@@ -1,8 +1,7 @@
 ﻿namespace Anopin.TelegramBot.Database.Interfaces;
 
-public interface IRepository<in TMutableEntry, TEntry>
-    where TMutableEntry : IEntry
-    where TEntry : TMutableEntry
+public interface IRepository<TEntry>
+    where TEntry : IEntry
 {
     /// <summary>
     /// Получить все строки
@@ -39,7 +38,7 @@ public interface IRepository<in TMutableEntry, TEntry>
     /// </summary>
     /// <param name="entry"></param>
     /// <returns>Созданный TEntry</returns>
-    Task<TEntry> AddAsync(TMutableEntry entry);
+    Task<TEntry> AddAsync(TEntry entry);
 
     /// <summary>
     /// Обновить существующую запись
@@ -53,7 +52,7 @@ public interface IRepository<in TMutableEntry, TEntry>
     /// </summary>
     /// <param name="entry"></param>
     /// <returns>Обновленный TEntry или null если такой записи не существует</returns>
-    Task<TEntry?> UpdateAsync(TMutableEntry entry);
+    Task<TEntry?> UpdateAsync(TEntry entry);
 
     /// <summary>
     /// Удалить запись по ID

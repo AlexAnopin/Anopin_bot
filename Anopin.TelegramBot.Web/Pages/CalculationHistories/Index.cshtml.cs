@@ -10,7 +10,6 @@ public class IndexModel(
     ICalculationRepository calculationRepository,
     ICalculationHistoryRepository historyRepository) : PaginatedPageModel<CalculationHistory>
 {
-    [BindProperty(SupportsGet = true)] public int PageNumber { get; set; } = 1;
     public IEnumerable<CalculationHistory> Histories { get; set; } = Enumerable.Empty<CalculationHistory>();
     public DbUser DbUser { get; set; } = default!;
 

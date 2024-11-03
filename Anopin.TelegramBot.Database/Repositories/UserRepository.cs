@@ -64,13 +64,10 @@ internal sealed class UserRepository(DatabaseContext database) : IUserRepository
         var user = await GetAsync(entry.Id);
         if (user == null)
             return null;
-
-        user.Username = entry.Username;
-        user.Firstname = entry.Firstname;
-        user.Lastname = entry.Lastname;
-
+        
+        database.Users.Update(entry);
         await database.SaveChangesAsync();
-        return user;
+        return entry;
     }
 
     public async Task<bool> DeleteAsync(long byId)
