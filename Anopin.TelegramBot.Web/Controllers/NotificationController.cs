@@ -1,6 +1,8 @@
 ﻿using Anopin.TelegramBot.Bot.Services;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
+using Anopin.TelegramBot.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Anopin.TelegramBot.Web.Controllers;
@@ -9,37 +11,77 @@ namespace Anopin.TelegramBot.Web.Controllers;
 [Route("/api/[controller]")]
 public class NotificationController(
     IBotNotification bot,
+    ICustomElementRepository customElementRepository,
     IUserRepository userRepository) : ControllerBase
 {
-    [HttpPost("send")]
-    public async Task<IActionResult> SendNotification([FromBody] NotificationRequest request)
+    [HttpPost("send/test/{id}")]
+    public async Task<IActionResult> SendTextNotification(long id, [FromForm] NotificationRequest Input)
     {
-        if (string.IsNullOrWhiteSpace(request.Message))
-            return BadRequest("Message is empty.");
-
-
-        var user = await userRepository.GetAsync(request.UserId);
+        var user = await userRepository.GetAsync(id);
         if (user == null)
-            return BadRequest($"User with id `{request.UserId}` not found.");
+            return NotFound("user not found");
 
-
-        var notification = new Notification
+        var content = $"<b> Это тестовое уведомление `{Input.NotificationName}`</b>\n{Input.NotificationText}";
+        var notification = new Notification()
         {
-            Name = "Оповещение",
-            Content = request.Message,
-            Status = JobStatus.Created,
+            Id = 0,
+            Content = content,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            Name = Input.NotificationName,
         };
 
-        var status = await bot.SendNotification(user, notification);
-        return Ok(status);
+        notification.Users = new List<UserNotification>()
+        {
+            new UserNotification()
+            {
+                Id = 0,
+                Notification = notification,
+                NotificationId = 0,
+                UserId = user.Id,
+                User = user,
+                Status = JobStatus.Created,
+            }
+        };
+
+        notification.Elements = new List<NotificationCustomElement>(Input.CustomElements.Count);
+        foreach (var customElement in Input.CustomElements)
+        {
+            var entry = await customElementRepository.GetAsync(customElement.CustomElementId);
+            if (entry == null)
+                return NotFound($"Element with id `{customElement.CustomElementId}` not found");
+
+            var element = new NotificationCustomElement()
+            {
+                Id = 0,
+                CustomElementId = customElement.CustomElementId,
+                Notification = notification,
+                NotificationId = 0,
+                CustomElement = entry,
+                Value = customElement.ValueText + " " + customElement.KeyText
+            };
+
+            notification.Elements.Add(element);
+        }
+
+        var result = await bot.SendNotification(user, notification);
+        return Ok(result);
     }
 
 
-    public class NotificationRequest
+    [HttpGet("custom")]
+    public async Task<IActionResult> GetCustomElements()
     {
-        public long UserId { get; set; }
-        public string Message { get; set; } = string.Empty;
+        var elements = await customElementRepository.GetAsync();
+        return Ok(elements);
+    }
+
+    [HttpGet("custom/{id}")]
+    public async Task<IActionResult> GetCustomElement(long id)
+    {
+        var element = await customElementRepository.GetAsync(id);
+        if (element == null)
+            return NotFound();
+
+        return Ok(element);
     }
 }

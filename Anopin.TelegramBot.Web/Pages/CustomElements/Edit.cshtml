@@ -1,0 +1,47 @@
+﻿@page "{id:long?}"
+@model Anopin.TelegramBot.Web.Pages.CustomElements.EditModel
+
+@{
+    ViewData["Title"] = Model.Input.Id == null ? "Добавить элемент" : "Изменить элемент";
+}
+<form method="post">
+    <div class="form-group d-none">
+        <label asp-for="Input.Id" class="control-label"></label>
+        <input asp-for="Input.Id" class="form-control"/>
+        <span asp-validation-for="Input.Id" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.Key" class="control-label"></label>
+        <input asp-for="Input.Key" class="form-control"/>
+        <span asp-validation-for="Input.Key" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.KeyName" class="control-label"></label>
+        <input asp-for="Input.KeyName" class="form-control"/>
+        <span asp-validation-for="Input.KeyName" class="text-danger"></span>
+    </div>
+
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.ValueName" class="control-label"></label>
+        <input asp-for="Input.ValueName" class="form-control"/>
+        <span asp-validation-for="Input.ValueName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.ValueDescription" class="control-label"></label>
+        <textarea asp-for="Input.ValueDescription" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Input.ValueDescription" class="text-danger"></span>
+    </div>
+    
+    <div class="form-group mb-3">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

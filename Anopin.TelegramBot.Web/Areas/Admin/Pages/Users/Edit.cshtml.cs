@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Anopin.TelegramBot.Database.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -6,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Anopin.TelegramBot.Web.Areas.Admin.Pages.Users;
 
+[Authorize(Policy = Roles.AdminPolicy)]
 public class EditModel(UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();

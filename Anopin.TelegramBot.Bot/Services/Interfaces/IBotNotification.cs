@@ -1,6 +1,6 @@
 ﻿using Anopin.TelegramBot.Database.Models;
 
-namespace Anopin.TelegramBot.Bot.Services;
+namespace Anopin.TelegramBot.Bot.Services.Interfaces;
 
 public interface IBotNotification
 {

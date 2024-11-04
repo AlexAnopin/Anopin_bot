@@ -32,6 +32,11 @@ public class NotificationCustomElement : IEntry
     [Column("custom_element_id")]
     public long CustomElementId { get; set; }
 
+    [Required]
+    [Column("element_value")]
+    [MaxLength(1024)]
+    public required string Value { get; set; }
+
     /// <summary>
     /// Кастомный элемент
     /// </summary>

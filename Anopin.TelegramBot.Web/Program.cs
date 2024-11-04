@@ -20,8 +20,6 @@ builder.Services.RegisterDatabase(builder.Configuration);
 builder.Services.RegisterDatabaseForIdentity(builder.Configuration);
 
 // Telegram.Bot
-builder.Services.AddBotCommands();
-builder.Services.AddBotPipeline();
 builder.Services.AddTelegramBot(builder.Configuration);
 
 // Add logging

@@ -1,4 +1,6 @@
-﻿namespace Anopin.TelegramBot.Bot.Services.Interfaces;
+﻿using Anopin.TelegramBot.Bot.Services.Interfaces;
+
+namespace Anopin.TelegramBot.Bot.Factories.Interfaces;
 
 public interface IChatListenerFactory
 {

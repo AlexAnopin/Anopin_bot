@@ -2,10 +2,12 @@
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Anopin.TelegramBot.Database.Repositories;
 
-internal sealed class CalculationRepository(DatabaseContext database) : ICalculationRepository
+internal sealed class CalculationRepository(DatabaseContext database, ILogger<ICalculationRepository> logger)
+    : ICalculationRepository
 {
     public async Task<IList<UserCalculationBalance>> GetBalanceForUser(long userId,
         CancellationToken cancellationToken = default)
@@ -44,7 +46,8 @@ internal sealed class CalculationRepository(DatabaseContext database) : ICalcula
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            logger.LogError(e, "Can't create user calculation");
+            await database.Database.RollbackTransactionAsync(cancellationToken);
             return Array.Empty<UserCalculationBalance>();
         }
 

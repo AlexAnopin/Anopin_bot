@@ -17,5 +17,5 @@ public static class BotCommands
 
     public const string SuccessSubscribe = "/send-subscribe";
 
-    public const string DropAdmin = "/drop";
+    public const string AdminPanel = "/admin";
 }

@@ -17,4 +17,15 @@ public class IndexModel(IUserRepository userRepository, INotificationRepository 
 
         return Page();
     }
+
+
+    public readonly Dictionary<JobStatus, string> StatusIconClasses = new()
+    {
+        [JobStatus.Created] = "bi bi-record-circle text-secondary",
+        [JobStatus.Running] = "bi bi-play-circle text-info",
+        [JobStatus.Queued] = "bi bi-record-circle text-primary",
+        [JobStatus.Paused] = "bi bi-pause-circle text-warning",
+        [JobStatus.Completed] = "bi bi-check-circle text-success",
+        [JobStatus.Exception] = "bi bi-exclamation-circle text-danger",
+    };
 }

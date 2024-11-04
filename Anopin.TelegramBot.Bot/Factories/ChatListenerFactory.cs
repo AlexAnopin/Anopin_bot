@@ -1,6 +1,7 @@
-﻿using Anopin.TelegramBot.Bot.Services.Interfaces;
+﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 
-namespace Anopin.TelegramBot.Bot.Services;
+namespace Anopin.TelegramBot.Bot.Factories;
 
 public class ChatListenerFactory : IChatListenerFactory
 {

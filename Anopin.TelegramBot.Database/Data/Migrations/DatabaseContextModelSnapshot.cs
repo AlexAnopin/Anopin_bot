@@ -211,11 +211,22 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasColumnType("character varying(128)")
                         .HasColumnName("key");
 
-                    b.Property<string>("Value")
+                    b.Property<string>("KeyName")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("key_name");
+
+                    b.Property<string>("ValueDescription")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)")
-                        .HasColumnName("value");
+                        .HasColumnName("value_description");
+
+                    b.Property<string>("ValueName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("value_name");
 
                     b.HasKey("Id");
 
@@ -303,6 +314,12 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                     b.Property<long>("NotificationId")
                         .HasColumnType("bigint")
                         .HasColumnName("notification_id");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("element_value");
 
                     b.HasKey("Id");
 

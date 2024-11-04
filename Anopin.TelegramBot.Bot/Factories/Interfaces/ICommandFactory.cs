@@ -1,6 +1,6 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
 
-namespace Anopin.TelegramBot.Bot.Services.Interfaces;
+namespace Anopin.TelegramBot.Bot.Factories.Interfaces;
 
 public interface ICommandFactory
 {

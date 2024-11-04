@@ -26,11 +26,36 @@ public class CustomElement : IEntry
     [MaxLength(128)]
     public required string Key { get; set; }
 
+
     /// <summary>
-    /// Значение для элемента
+    /// Читаемое название ключа
+    /// <remarks>
+    /// Например, "кнопка с ссылкой"
+    /// </remarks>
     /// </summary>
     [Required]
-    [Column("value")]
+    [Column("key_name")]
+    [MaxLength(255)]
+    public required string KeyName { get; set; }
+
+    /// <summary>
+    ///  Читаемое название для значений
+    /// <remarks>
+    /// Например, "Название ссылки"
+    /// </remarks>
+    /// </summary>
+    [Required]
+    [Column("value_name")]
+    [MaxLength(255)]
+    public required string ValueName { get; set; }
+
+    /// <summary>
+    ///  Описание  для значений
+    /// <remarks>
+    /// Например, "Для ссылки на диалог используйте t.me/telegram_login"
+    /// </remarks>
+    /// </summary>
+    [Column("value_description")]
     [MaxLength(1024)]
-    public required string Value { get; set; }
+    public string? ValueDescription { get; set; } = null;
 }

@@ -1,5 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 using Anopin.TelegramBot.Bot.Commands.Interfaces;
+using Anopin.TelegramBot.Bot.Factories.Interfaces;
 using Anopin.TelegramBot.Bot.Services.CustomPipeline;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;

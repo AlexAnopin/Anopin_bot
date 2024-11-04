@@ -8,17 +8,23 @@ namespace Anopin.TelegramBot.Web.Controllers;
 [Route("/api/[controller]")]
 public class UserController(IUserRepository userRepository) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetUsers()
+    {
+        var users = await userRepository.GetAsync();
+        return Ok(users);
+    }
+
+
     [HttpGet("search")]
-    public async Task<IActionResult> Search(string query, bool? admin = false)
+    public async Task<IActionResult> Search(string query)
     {
         if (query.Length <= 2)
             return Ok(Array.Empty<DbUser>());
 
         var users = await userRepository.GetAsync();
         var filteredUsers = users
-            .Where(u => admin == null || u.IsAdmin)
             .Where(u => u.Username?.Contains(query) ?? false)
-            .Select(u => new {u.Id, u.Username})
             .ToList();
 
         return Ok(filteredUsers);

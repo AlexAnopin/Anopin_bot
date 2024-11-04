@@ -1,11 +1,11 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Implementation;
 using Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 using Anopin.TelegramBot.Bot.Commands.Interfaces;
-using Anopin.TelegramBot.Bot.Services.Interfaces;
+using Anopin.TelegramBot.Bot.Factories.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Anopin.TelegramBot.Bot.Services;
+namespace Anopin.TelegramBot.Bot.Factories;
 
 public class CommandFactory(IServiceProvider serviceProvider) : ICommandFactory
 {
@@ -17,10 +17,9 @@ public class CommandFactory(IServiceProvider serviceProvider) : ICommandFactory
         [BotCommands.CheckSubscribe] = typeof(CheckSubscribeMessage),
         [BotCommands.Analysis] = typeof(AnalysisCommand),
         [BotCommands.SuccessSubscribe] = typeof(SendSubscribeMessage),
-        [BotCommands.DropAdmin] = typeof(DropAdminCommand),
-        ["/admin"] = typeof(IsAdminCommand),
+        [BotCommands.AdminPanel] = typeof(OpenAdminPanelCommand),
     };
-    
+
 
     public ICallbackCommand? GetCallbackCommand(string command) =>
         GetCommand<ICallbackCommand>(command, _commands);

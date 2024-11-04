@@ -29,12 +29,18 @@
 
                 <li class="nav-item">
                     <a class="nav-link" asp-page="/Notifications/Index">
-                        <i class="bi bi-alarm"></i> Пуш-уведомления
+                        <i class="bi bi-newspaper"></i> Рассылка сообщений
                     </a>
                 </li>
 
                 @if (User.IsInRole(Roles.Admin))
                 {
+                    <li class="border-top my-3"></li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-page="/CustomElements/Index"><i class="bi bi-bookmarks-fill"></i> Типы контента</a>
+                    </li>
+                    <li class="border-top my-3"></li>
+
                     <li class="nav-item">
                         <a class="nav-link" asp-area="Admin" asp-page="/Users/Index"><i class="bi bi-person"></i> Пользователи</a>
                     </li>

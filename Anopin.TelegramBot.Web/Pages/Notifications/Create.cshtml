@@ -1,0 +1,313 @@
+﻿@page "{id:long?}"
+@model Anopin.TelegramBot.Web.Pages.Notifications.CreateModel
+@{
+    ViewData["Title"] = "Создание уведомления";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form method="post" id="form-notification">
+    <!-- Поле для наименования уведомления -->
+    <div class="form-group mb-3">
+        <label asp-for="Input.NotificationName">Наименование уведомления</label>
+        <input asp-for="Input.NotificationName" class="form-control" type="text"/>
+        <span asp-validation-for="Input.NotificationName" class="text-danger"></span>
+    </div>
+
+    <!-- Поле для текста уведомления -->
+    <p>
+        <a class="btn btn-outline-info" data-bs-toggle="collapse" href="#tip-collapse" role="button" aria-expanded="false" aria-controls="collapseExample">
+            Памятка по вводу текста
+        </a>
+    </p>
+    <div class="collapse" id="tip-collapse">
+        <div class="card card-body">
+            <pre><code>&lt;b&gt;Жирный&lt;/b&gt;, &lt;strong&gt;Жирный&lt;/strong&gt;
+&lt;i&gt;Наклонный&lt;/i&gt;, &lt;em&gt;Наклонный&lt;/em&gt;
+&lt;u&gt;Подчеркнутый&lt;/u&gt;, &lt;ins&gt;Подчеркнутый&lt;/ins&gt;
+&lt;s&gt;Зачеркнутый&lt;/s&gt;, &lt;strike&gt;Зачеркнутый&lt;/strike&gt;, &lt;del&gt;Зачеркнутый&lt;/del&gt;
+&lt;span class=&quot;tg-spoiler&quot;&gt;Спойлер&lt;/span&gt;, &lt;tg-spoiler&gt;Спойлер&lt;/tg-spoiler&gt;
+&lt;b&gt;bold &lt;i&gt;italic bold &lt;s&gt;italic bold strikethrough &lt;span class=&quot;tg-spoiler&quot;&gt;italic bold strikethrough spoiler&lt;/span&gt;&lt;/s&gt; &lt;u&gt;underline italic bold&lt;/u&gt;&lt;/i&gt; bold&lt;/b&gt;
+&lt;a href=&quot;http://www.example.com/&quot;&gt;inline URL&lt;/a&gt;
+&lt;a href=&quot;tg://user?id=123456789&quot;&gt;inline mention of a user&lt;/a&gt;
+&lt;tg-emoji emoji-id=&quot;5368324170671202286&quot;&gt;<img class="emoji" src="//telegram.org/img/emoji/40/F09F918D.png" width="20" height="20" alt="👍" />&lt;/tg-emoji&gt;
+&lt;code&gt;inline fixed-width code&lt;/code&gt;
+&lt;pre&gt;pre-formatted fixed-width code block&lt;/pre&gt;
+&lt;pre&gt;&lt;code class=&quot;language-python&quot;&gt;pre-formatted fixed-width code block written in the Python programming language&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote&gt;Block quotation started\nBlock quotation continued\nThe last line of the block quotation&lt;/blockquote&gt;
+&lt;blockquote expandable&gt;Expandable block quotation started\nExpandable block quotation continued\nExpandable block quotation continued\nHidden by default part of the block quotation started\nExpandable block quotation continued\nThe last line of the block quotation&lt;/blockquote&gt;</code></pre>
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Input.NotificationText">Текст уведомления</label>
+        <textarea asp-for="Input.NotificationText" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Input.NotificationText" class="text-danger"></span>
+    </div>
+
+    @* <input asp-for="Input.CustomElements[0].KeyName" type="hidden"></input> *@
+
+    <!-- Списки для выбора пользователей -->
+    <div class="d-flex flex-column flex-md-row align-items-start justify-content-center">
+        <div class="list-group overflow-auto shadow" id="list-before" style="max-height: 600px; flex: 1;">
+            <a href="#" class="list-group-item active">
+                <div class="d-flex justify-content-between w-100">
+                    <span>Все пользователи</span>
+                    <input title="toggle all" type="checkbox" class="all">
+                </div>
+            </a>
+
+            <!-- Additional list items go here -->
+
+            @for (int i = 0; i < Model.Input.Users.Count; i++)
+            {
+                @if (Model.Input.Users[i].Checked)
+                    continue;
+
+                <a href="#" class="list-group-item">
+                    <input asp-for="Input.Users[i].UserId" type="hidden"/>
+                    <input asp-for="Input.Users[i].UserFullName" type="hidden"/>
+                    <input asp-for="Input.Users[i].Checked" type="hidden" value="false"/>
+
+                    <div class="d-flex justify-content-between w-100" onclick="selectUser">
+                        <span>@Model.Input.Users[i].UserFullName</span>
+                        <input title="toggle all" type="checkbox" class="pull-right"/>
+                    </div>
+                </a>
+            }
+
+        </div>
+
+        <div class="d-flex flex-column justify-content-center mx-3">
+            <button type="button" title="Select users" class="btn btn-default add mb-2">
+                <!-- Icon for large screens -->
+                <i class="bi bi-caret-right-square-fill d-none d-md-inline"></i>
+                <!-- Icon for small screens -->
+                <i class="bi bi-caret-down-square-fill d-md-none"></i>
+            </button>
+            <button type="button" title="Deselect users" class="btn btn-default remove">
+                <!-- Icon for large screens -->
+                <i class="bi bi-caret-left-square-fill d-none d-md-inline"></i>
+                <!-- Icon for small screens -->
+                <i class="bi bi-caret-up-square-fill d-md-none"></i>
+            </button>
+        </div>
+
+        <div class="list-group overflow-auto shadow" id="list-after" style="max-height: 600px; flex: 1;">
+            <a href="#" class="list-group-item active">
+                <div class="d-flex justify-content-between w-100">
+                    <span>Выбранные пользователи</span>
+                    <input title="toggle all" type="checkbox" class="all"/>
+                </div>
+            </a>
+            <!-- Additional list items go here -->
+            @for (int i = 0; i < Model.Input.Users.Count; i++)
+            {
+                @if (!Model.Input.Users[i].Checked)
+                    continue;
+
+                <a href="#" class="list-group-item">
+                    <input asp-for="Input.Users[i].UserId" type="hidden"/>
+                    <input asp-for="Input.Users[i].UserFullName" type="hidden"/>
+                    <input asp-for="Input.Users[i].Checked" type="hidden" value="true"/>
+
+                    <div class="d-flex justify-content-between w-100" onclick="selectUser">
+                        <span>@Model.Input.Users[i].UserFullName</span>
+                        <input title="toggle all" type="checkbox" class="pull-right"/>
+                    </div>
+                </a>
+            }
+
+        </div>
+    </div>
+
+    <!-- Выбор кастомного элемента -->
+    <div class="form-group mb-3 mt-3">
+        <label for="customElementSelect">Добавить кнопки</label>
+        <div class="dropdown" id="customElementSelect">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                Доступные кнопки
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" id="dropdownElements">
+                @foreach (var customElement in Model.CustomElements)
+                {
+                    <li>
+                        <button class="dropdown-item" type="button" data-id="@customElement.Id" onclick="onElementCreated(@customElement.Id)">@customElement.KeyName</button>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div id="customElements" class="d-flex flex-column">
+        @for (int index = 0; index < Model.Input.CustomElements.Count; index++)
+        {
+            <div class="d-flex align-items-center w-100 mb-3">
+                <!-- hidden id -->
+                <input asp-for="@Model.Input.CustomElements[index].CustomElementId" type="hidden"/>
+                <input asp-for="@Model.Input.CustomElements[index].ValueDescription" type="hidden"/>
+
+                <!-- button key name -->
+                <div class="me-3 flex-fill">
+                    <label asp-for="@Model.Input.CustomElements[index].KeyText">Текст кнопки</label>
+                    <input asp-for="@Model.Input.CustomElements[index].KeyText" class="form-control" type="text"/>
+                    <span asp-validation-for="@Model.Input.CustomElements[index].KeyText" class="text-danger"></span>
+                </div>
+
+                <!-- button value name -->
+                <div class="me-3 position-relative flex-fill">
+                    <label asp-for="@Model.Input.CustomElements[index].ValueText">
+                        Значение в кнопке
+
+                        <span class="ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="@Model.Input.CustomElements[index].ValueDescription">
+                            <i class="bi bi-question-circle text-muted"></i>
+                        </span>
+
+                    </label>
+                    <input asp-for="@Model.Input.CustomElements[index].ValueText" class="form-control" type="text"/>
+                    <span asp-validation-for="@Model.Input.CustomElements[index].ValueText" class="text-danger"></span>
+                </div>
+
+                <button type="button" class="btn btn-danger" aria-label="Удалить элемент">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+
+    <!-- Кнопки "Создать" и "Протестировать" -->
+    <button type="button" class="btn btn-secondary mx-auto" data-bs-toggle="modal" data-bs-target="#notificationModal">Протестировать</button>
+    <button type="submit" class="btn btn-primary">Создать</button>
+</form>
+
+<!-- Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="notificationModalTitle">Тест уведомления</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info" role="alert">
+                    Отправить тестовое уведомление можно только пользователю-администратору.
+                </div>
+
+                <div class="d-none alert alert-warning" id="warning-modal-alert" role="alert">
+                </div>
+
+                <div class="form-group">
+                    <label for="userInput">Пользователь-админ</label>
+                    <input type="text" id="userInput" class="form-control" placeholder="Поиск по пользователям" oninput="fetchUsers()" autocomplete="off"/>
+                    <ul id="userList" class="list-group mt-2"></ul>
+                </div>
+
+                <div class="d-none d-flex align-content-center justify-content-center m-2" id="loading-modal">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" onclick="sendNotification()">Отправить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script>
+    
+        // Initialize tooltip on load
+        $(document).ready(function() {
+            updateCustoms(document.getElementById("customElements"));
+        });
+
+    
+    async function onElementCreated(id) 
+    {
+       const response = await fetch(`/api/notification/custom/${id}`);
+       const customElement =  await response.json();
+    
+       const parent = document.getElementById("customElements");
+       createCustomElement(parent, customElement);
+    }
+
+    let selectedUserId = null;
+
+    async function fetchUsers() {
+        const query = document.getElementById('userInput').value;
+        const userList = document.getElementById('userList');
+        userList.innerHTML = '';
+
+        if (query.length === 0) return;
+
+        const response = await fetch(`/api/user/search?query=${query}&admin=true`);
+        const users = await response.json();
+        if (users === undefined) return;
+
+        users.forEach(user => {
+            const li = document.createElement('li');
+            li.textContent = user.username;
+            li.classList.add('list-group-item');
+            li.onclick = () => selectUserFromModal(user.id, user.username);
+            userList.appendChild(li);
+        });
+    }
+
+    function selectUserFromModal(userId, userName) {
+        selectedUserId = userId;
+        document.getElementById('userInput').value = userName;
+        document.getElementById('userList').innerHTML = ''; // Очистка списка
+         const  warningAlert = document.getElementById("warning-modal-alert");
+         warningAlert.classList.add("d-none");
+    }
+
+    async function sendNotification() {
+        
+        const  warningAlert = document.getElementById("warning-modal-alert");
+        warningAlert.classList.add("d-none");
+        
+        if (!selectedUserId) {
+            warningAlert.classList.remove("d-none");
+            warningAlert.textContent = "Сначала выбери пользователя";
+            return;
+        }
+        
+        
+        const form = document.getElementById('form-notification');
+        const validate = $(form).valid();
+        if (!validate) {
+            warningAlert.classList.remove("d-none");
+            warningAlert.textContent = "Сначала нужно заполнить форму";
+            return;
+        }
+
+        const formData = new FormData(form);
+        const loading = document.getElementById("loading-modal");
+        loading.classList.remove("d-none");
+        
+        const response = await fetch(`/api/notification/send/test/${selectedUserId}`, {
+            method: 'POST',
+            body: formData,
+        });
+        
+        loading.classList.add("d-none");
+        console.log(response);
+        if (response.ok ||  response.body === 4) {
+            alert("Уведомление отправлено!");
+            $('#notificationModal').modal('hide');
+            selectedUserId = null;
+             document.getElementById('userInput').value = "";
+        } else {
+            alert("Ошибка при отправке уведомления. Отправь лог из консоли.");
+        }
+    }
+    </script>
+
+    <script src="~/js/list-notification.js" asp-append-version="true"></script>
+    <script src="~/js/list-custom-elements.js" asp-append-version="true"></script>
+}
