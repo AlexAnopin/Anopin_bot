@@ -15,12 +15,25 @@ public class CreateModel(
     [BindProperty] public NotificationRequest Input { get; set; } = new();
     public IEnumerable<CustomElement> CustomElements { get; set; } = Enumerable.Empty<CustomElement>();
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnGetAsync(long? id)
     {
         var customs = await customElementRepository.GetAsync();
-        var users = await userRepository.GetAsync();
-
         CustomElements = customs.ToList();
+
+        Notification? copiedNotification = null;
+        if (id != null)
+            copiedNotification = await notificationRepository.GetAsync(id.Value);
+
+
+        if (copiedNotification != null)
+        {
+            Input.NotificationName = copiedNotification.Name + "(Копия)";
+            Input.NotificationText = copiedNotification.Content;
+            Input.CustomElements = copiedNotification.Elements.Select(GetCustomElement).ToList();
+            Input.Users = copiedNotification.Users.Select(x => GetPreinstalledUser(x.UserId)).ToList();
+        }
+
+        var users = await userRepository.GetAsync();
         Input.Users = users.Select(GetUser).ToList();
         return Page();
     }
@@ -60,7 +73,7 @@ public class CreateModel(
             var element = new NotificationCustomElement()
             {
                 CustomElementId = customElement.CustomElementId,
-                Value = customElement.ValueText
+                Value = customElement.ValueText + " " + customElement.KeyText
             };
 
             notification.Elements.Add(element);
@@ -80,7 +93,6 @@ public class CreateModel(
         logger.LogDebug("Result of creation is {result}", result);
         return result != null;
     }
-
 
     private UserForm GetUser(DbUser dbUser)
     {
@@ -105,6 +117,37 @@ public class CreateModel(
             UserId = userId,
             UserFullName = userFullname,
             Checked = isChecked
+        };
+    }
+
+    private CustomElementForm GetCustomElement(NotificationCustomElement customElement)
+    {
+        var form = new CustomElementForm()
+        {
+            CustomElementId = customElement.Id,
+            ValueDescription = customElement.CustomElement.ValueDescription
+        };
+
+        var space = customElement.Value.IndexOf(' ', StringComparison.Ordinal);
+        if (space < 0)
+        {
+            form.ValueText = customElement.Value;
+        }
+        else
+        {
+            form.KeyText = customElement.Value[..space];
+            form.ValueText = customElement.Value[(space + 1)..];
+        }
+
+        return form;
+    }
+
+    private static UserForm GetPreinstalledUser(long userId)
+    {
+        return new UserForm()
+        {
+            UserId = userId,
+            Checked = true
         };
     }
 }

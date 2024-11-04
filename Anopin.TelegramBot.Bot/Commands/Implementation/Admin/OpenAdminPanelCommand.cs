@@ -2,6 +2,8 @@
 using Anopin.TelegramBot.Database.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 
@@ -17,6 +19,14 @@ public class OpenAdminPanelCommand(
             return;
 
 
-        // TODO link to admin panel
+        var content =
+            "Перед тем, как перейти по ссылке убедить, что <i>WireGuard</i> включён и установлено соединение:\n" +
+            "<b>Status: </b> \u2705 Active.";
+
+        var reply = new InlineKeyboardMarkup().AddButton(
+            InlineKeyboardButton.WithUrl("Админ-панель", "10.253.0.1:5000"));
+
+        await botClient.SendTextMessageAsync(message.Chat, content, parseMode: ParseMode.Html, replyMarkup: reply,
+            cancellationToken: cancellationToken);
     }
 }

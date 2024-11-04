@@ -2,10 +2,14 @@
 using Anopin.TelegramBot.Database.Models;
 using Anopin.TelegramBot.Web.PageModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Anopin.TelegramBot.Web.Pages.Notifications;
 
-public class IndexModel(IUserRepository userRepository, INotificationRepository notificationRepository)
+public class IndexModel(
+    IUserRepository userRepository,
+    INotificationRepository notificationRepository,
+    ILogger<PageModel> logger)
     : PaginatedPageModel<Notification>
 {
     public IEnumerable<Notification> Items { get; set; } = Enumerable.Empty<Notification>();
@@ -16,6 +20,24 @@ public class IndexModel(IUserRepository userRepository, INotificationRepository 
         Items = GetPaginatedItems(notifications.AsQueryable(), PageNumber);
 
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostPauseAsync(long? id)
+    {
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostRunAsync(long? id)
+    {
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync(long? id)
+    {
+        if (id != null)
+            await notificationRepository.DeleteAsync(id.Value);
+
+        return await OnGetAsync();
     }
 
 

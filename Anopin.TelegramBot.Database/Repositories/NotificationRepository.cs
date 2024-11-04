@@ -74,6 +74,12 @@ public class NotificationRepository(DatabaseContext databaseContext, ILogger<INo
     public async Task<Notification?> GetAsync(long byId)
     {
         var notification = await databaseContext.Notifications.FindAsync(byId);
+        if (notification == null)
+            return null;
+
+
+        await databaseContext.Entry(notification).Collection(x => x.Users).LoadAsync();
+        await databaseContext.Entry(notification).Collection(x => x.Elements).LoadAsync();
         return notification;
     }
 
@@ -89,8 +95,19 @@ public class NotificationRepository(DatabaseContext databaseContext, ILogger<INo
         throw new NotImplementedException();
     }
 
-    public Task<bool> DeleteAsync(long byId)
+    public async Task<bool> DeleteAsync(long byId)
     {
-        throw new NotImplementedException();
+        var notification = await databaseContext.Notifications.FindAsync(byId);
+        if (notification == null)
+            return true;
+
+        if (notification.Status is JobStatus.Running or JobStatus.Queued or JobStatus.Paused)
+        {
+            // TODO invoke bot
+        }
+
+        databaseContext.Notifications.Remove(notification);
+        await databaseContext.SaveChangesAsync();
+        return true;
     }
 }
