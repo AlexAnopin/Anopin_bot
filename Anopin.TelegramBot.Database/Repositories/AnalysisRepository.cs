@@ -11,6 +11,7 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
     {
         var analyses = await database.Analyses
             .OrderBy(a => a.Id)
+            .AsNoTracking()
             .ToListAsync();
 
         return analyses;

@@ -12,7 +12,7 @@ internal sealed class CalculationRepository(DatabaseContext database, ILogger<IC
     public async Task<IList<UserCalculationBalance>> GetBalanceForUser(long userId,
         CancellationToken cancellationToken = default)
     {
-        var allCalculations = await GetAsync();
+        var allCalculations = (await GetAsync()).ToList();
 
         var allUserCalculations = await database.UserCalculationBalances
             .Where(c => c.UserId == userId)
@@ -23,14 +23,17 @@ internal sealed class CalculationRepository(DatabaseContext database, ILogger<IC
         // Используем HashSet для быстрого поиска CalculationId
         var userCalculationIds = allUserCalculations.Select(x => x.CalculationId).ToHashSet();
 
+        var calculationsToAdd = allCalculations.Where(x => !userCalculationIds.Contains(x.Id)).ToList();
+
+        if (calculationsToAdd.Count == 0)
+            return allUserCalculations;
+
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            foreach (var calculation in allCalculations)
+            foreach (var calculation in calculationsToAdd)
             {
                 long id = calculation.Id;
-                if (userCalculationIds.Contains(id))
-                    continue;
 
                 var balance = new UserCalculationBalance()
                 {
@@ -106,7 +109,10 @@ internal sealed class CalculationRepository(DatabaseContext database, ILogger<IC
 
     public async Task<IEnumerable<Calculation>> GetAsync()
     {
-        var calc = await database.Calculations.OrderBy(a => a.Id).ToListAsync();
+        var calc = await database.Calculations
+            .OrderBy(a => a.Id)
+            .ToListAsync();
+
         return calc;
     }
 

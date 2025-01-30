@@ -19,7 +19,7 @@ public class CheckSubscribeMessage(ITelegramBotClient botClient) : CallbackComma
         var reply = new InlineKeyboardMarkup()
             .AddButton(InlineKeyboardButton.WithUrl("Подписаться", "https://t.me/anopina_ms"))
             .AddNewRow()
-            .AddButton("Проверить подписку", BotCommands.CheckSubscribe);
+            .AddButton("Проверить подписку", BotCommands.Start);
 
         return Task.FromResult(reply);
     }

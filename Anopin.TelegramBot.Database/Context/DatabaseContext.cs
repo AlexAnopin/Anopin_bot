@@ -39,13 +39,13 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
 
     public override int SaveChanges()
     {
-        UpdateTimes();
+        // UpdateTimes();
         return base.SaveChanges();
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        UpdateTimes();
+        // UpdateTimes();
         return await base.SaveChangesAsync(cancellationToken);
     }
 

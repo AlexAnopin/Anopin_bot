@@ -62,9 +62,10 @@ public class UserPipeline(
         if (await CheckUserIsChatMember(cancellationToken) == false)
         {
             var subscribeCommand = commandFactory.GetCallbackCommand(BotCommands.CheckSubscribe);
+            await telegramBot.AnswerCallbackQueryAsync(callbackQuery.Id, cancellationToken: cancellationToken);
+
             if (callbackData != BotCommands.CheckSubscribe)
                 await subscribeCommand!.ExecuteFromCallback(callbackQuery, cancellationToken);
-
             return;
         }
 

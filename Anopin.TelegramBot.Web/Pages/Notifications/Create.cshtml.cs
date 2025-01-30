@@ -32,9 +32,7 @@ public class CreateModel(
             Input.CustomElements = copiedNotification.Elements.Select(GetCustomElement).ToList();
             Input.Users = copiedNotification.Users.Select(x => GetPreinstalledUser(x.UserId)).ToList();
         }
-
-        var users = await userRepository.GetAsync();
-        Input.Users = users.Select(GetUser).ToList();
+        
         return Page();
     }
 
@@ -49,6 +47,7 @@ public class CreateModel(
             return Page();
         }
 
+        return Redirect("./Index");
         var notification = await CreateNotificationAsync();
         if (notification)
             return RedirectToPage("./Index");
@@ -61,8 +60,8 @@ public class CreateModel(
     {
         var notification = new Notification()
         {
-            Content = Input.NotificationText,
-            Name = Input.NotificationName
+            Content = Input.NotificationText ?? string.Empty,
+            Name = Input.NotificationName ?? string.Empty,
         };
 
         notification.Elements = new List<NotificationCustomElement>();
@@ -79,7 +78,7 @@ public class CreateModel(
             notification.Elements.Add(element);
         }
 
-        foreach (var userForm in Input.Users.Where(x => x.Checked))
+        foreach (var userForm in Input.Users.Where(x => x.IsChecked))
         {
             var user = new UserNotification()
             {
@@ -92,32 +91,6 @@ public class CreateModel(
         var result = await notificationRepository.CreateNotification(notification);
         logger.LogDebug("Result of creation is {result}", result);
         return result != null;
-    }
-
-    private UserForm GetUser(DbUser dbUser)
-    {
-        var userId = dbUser.Id;
-        var userFullname = $"{(dbUser.IsAdmin ? "(A) " : "")}{dbUser.Username ?? string.Empty}";
-
-        if (!string.IsNullOrEmpty(dbUser.Firstname))
-        {
-            if (!string.IsNullOrEmpty(userFullname))
-                userFullname += $" | {dbUser.Firstname}";
-            else
-                userFullname = $"{dbUser.Firstname}";
-        }
-
-        if (!string.IsNullOrEmpty(dbUser.Lastname))
-            userFullname += $" | {dbUser.Lastname}";
-
-        bool isChecked = Input.Users.Any(x => x.UserId == userId);
-
-        return new UserForm()
-        {
-            UserId = userId,
-            UserFullName = userFullname,
-            Checked = isChecked
-        };
     }
 
     private CustomElementForm GetCustomElement(NotificationCustomElement customElement)
@@ -144,10 +117,8 @@ public class CreateModel(
 
     private static UserForm GetPreinstalledUser(long userId)
     {
-        return new UserForm()
-        {
-            UserId = userId,
-            Checked = true
-        };
+        var user = UserForm.FromId(userId);
+        user.IsChecked = true;
+        return user;
     }
 }

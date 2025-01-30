@@ -42,15 +42,16 @@ public class DateChatCustomPipeline(
             Points = point,
         };
 
-        var history = await calculationHistoryRepository.AddAsync(new CalculationHistory()
-        {
-            UserId = message.Chat.Id,
-            CalculationId = CalculationId,
-            Request = date,
-            Response = null,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-        });
+        // TODO uncomment after rework
+        // var history = await calculationHistoryRepository.AddAsync(new CalculationHistory()
+        // {
+        //     UserId = message.Chat.Id,
+        //     CalculationId = CalculationId,
+        //     Request = date,
+        //     Response = null,
+        //     CreatedAt = DateTime.UtcNow,
+        //     UpdatedAt = DateTime.UtcNow,
+        // });
 
         var waitMessage = await botClient.SendTextMessageAsync(message.Chat, "Подождите, уже рассчитываем...",
             cancellationToken: cancellationToken);
@@ -77,9 +78,9 @@ public class DateChatCustomPipeline(
             {
                 string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage.Message}";
 
-                history.UpdatedAt = DateTime.UtcNow;
-                history.Response = responseMessage.Message;
-                await calculationHistoryRepository.UpdateAsync(history);
+                // history.UpdatedAt = DateTime.UtcNow;
+                // history.Response = responseMessage.Message;
+                // await calculationHistoryRepository.UpdateAsync(history);
 
                 await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
 
@@ -95,8 +96,10 @@ public class DateChatCustomPipeline(
 
             return new CustomPipelineResult(isExecuted, nextCommand);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.Write(ex);
+
             var reply = new InlineKeyboardMarkup()
                 .AddButton("Вернуться назад", BotCommands.Start)
                 .AddNewRow()

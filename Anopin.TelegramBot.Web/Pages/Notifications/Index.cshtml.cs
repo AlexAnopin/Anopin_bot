@@ -22,12 +22,20 @@ public class IndexModel(
         return Page();
     }
 
-    public async Task<IActionResult> OnPostPauseAsync(long? id)
+    public async Task<IActionResult> OnPostRunAsync(long? id)
     {
+        if (!id.HasValue)
+            return RedirectToAction("Get");
+        
+        var notification = await notificationRepository.GetAsync(id.Value);
+        if (notification == null)
+            return NotFound();
+        
+        
         return Page();
     }
 
-    public async Task<IActionResult> OnPostRunAsync(long? id)
+    public async Task<IActionResult> OnPostPauseAsync(long? id)
     {
         return Page();
     }
