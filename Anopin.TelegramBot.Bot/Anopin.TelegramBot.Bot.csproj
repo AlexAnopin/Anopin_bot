@@ -15,7 +15,9 @@
     </ItemGroup>
     
     <ItemGroup>
-      <AdditionalFiles Include="Resources\start-photo.jpg" />
+      <AdditionalFiles Include="Resources\start-photo.jpg">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </AdditionalFiles>
     </ItemGroup>
 
 </Project>

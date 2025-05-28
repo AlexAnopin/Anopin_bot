@@ -29,12 +29,12 @@ public class DateChatCustomPipeline(
 
         var calculation = await calculationRepository.GetAsync(CalculationId);
         if (calculation == null)
-            return new CustomPipelineResult(true, BotCommands.Start);
+            return new CustomPipelineResult(true, BotCommands.Calculation);
 
 
         int[] point = GetCalculationPoints(calculation);
         if (point.Length == 0)
-            return new CustomPipelineResult(true, BotCommands.Start);
+            return new CustomPipelineResult(true, BotCommands.Calculation);
 
         var request = new RequestMessage()
         {
@@ -101,7 +101,7 @@ public class DateChatCustomPipeline(
             Console.Write(ex);
 
             var reply = new InlineKeyboardMarkup()
-                .AddButton("Вернуться назад", BotCommands.Start)
+                .AddButton("Вернуться назад", BotCommands.Calculation)
                 .AddNewRow()
                 .AddButton("Посмотреть список услуг", BotCommands.ListServices);
 

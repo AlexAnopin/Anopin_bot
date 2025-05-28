@@ -24,8 +24,6 @@ public class UserPipeline(
 
     private async Task ReceiveAsMessage(Message updateMessage, CancellationToken cancellationToken)
     {
-        var command = updateMessage.Text?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-
         // Если установлен кастомный листенер (для даты и пр.)
         var listener = chatListenerFactory.GetListener(chatId);
         if (listener != null)
@@ -35,7 +33,7 @@ public class UserPipeline(
         }
 
         // Иначе ищем команды из списка
-        var messageCommand = commandFactory.GetMessageCommand(command.OrEmpty());
+        var messageCommand = commandFactory.GetMessageFromText(updateMessage.Text.OrEmpty());
         if (messageCommand == null)
             return;
 

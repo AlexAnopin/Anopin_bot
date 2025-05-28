@@ -52,7 +52,7 @@ public static class TelegramExtensions
         serviceCollection.AddScoped<CheckSubscribeMessage>();
         serviceCollection.AddScoped<SendSubscribeMessage>();
         serviceCollection.AddScoped<AnalysisCommand>();
-
+        serviceCollection.AddScoped<PolicyMessageCommand>();
         serviceCollection.AddScoped<OpenAdminPanelCommand>();
 
         return serviceCollection;

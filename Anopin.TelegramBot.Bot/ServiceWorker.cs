@@ -1,9 +1,11 @@
-﻿using Anopin.TelegramBot.Bot.Services.Interfaces;
+﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
+using Telegram.Bot.Types;
 
 namespace Anopin.TelegramBot.Bot;
 
@@ -35,6 +37,10 @@ public sealed class ServiceWorker(
 
             var botInfo = await telegramBot.GetMeAsync(stoppingToken);
             var groupInfo = await telegramBot.GetChatAsync("@anopina_ms", cancellationToken: stoppingToken);
+
+
+            var commandFactory = scope.ServiceProvider.GetRequiredService<ICommandFactory>();
+            await telegramBot.SetMyCommandsAsync(commandFactory.GetDefaultCommands(), cancellationToken: stoppingToken);
 
             logger.LogInformation("Start Receive from bot: {bot_name}", botInfo.Username);
             botInfoHolder.BotUser = botInfo;

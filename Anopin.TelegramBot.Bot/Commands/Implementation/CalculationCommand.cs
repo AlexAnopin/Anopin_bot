@@ -5,6 +5,7 @@ using Anopin.TelegramBot.Bot.Services.CustomPipeline;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
+using Anopin.TelegramBot.Database.Models;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -14,6 +15,7 @@ namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 
 public class CalculationCommand(
     ITelegramBotClient telegramBot,
+    IUserRepository userRepository,
     ICalculationRepository calculationRepository,
     ICalculationHistoryRepository calculationHistoryRepository,
     IChatListenerFactory chatListenerFactory,
@@ -21,7 +23,8 @@ public class CalculationCommand(
     IMarkdownEscape escapeService) : ICallbackCommand
 {
     // Can not execute as message (not enough data)
-    public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
+    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => 
+        await SendMessageOrEditIt(message, false, cancellationToken);
 
     public async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
     {
@@ -36,7 +39,10 @@ public class CalculationCommand(
         Match match = Regex.Match(callbackData, pattern);
 
         if (!match.Success)
+        {
+            await SendMessageOrEditIt(message, true, cancellationToken);
             return;
+        }
 
         var userId = message.Chat.Id;
         var calculationId = long.Parse(match.Groups[1].Value);
@@ -48,7 +54,7 @@ public class CalculationCommand(
         {
             var text = "\\_\\_ВНИМАНИЕ!\\_\\_ У тебя закончились попытки";
             var reply = new InlineKeyboardMarkup()
-                .AddButton("Назад", BotCommands.Start)
+                .AddButton("Назад", BotCommands.Calculation)
                 .AddNewRow()
                 .AddButton("Перейти к услугам", BotCommands.ListServices);
 
@@ -66,14 +72,14 @@ public class CalculationCommand(
                 $"\n\nФорма для ввода возраста: дд.мм.год";
 
             var reply = new InlineKeyboardMarkup()
-                .AddButton("Назад", BotCommands.Start);
+                .AddButton("Назад", BotCommands.Calculation);
 
             long chatId = message.Chat.Id;
             chatListenerFactory.SetListener(chatId, GetDateChatListener(calculationId));
 
 
             // TODO убрать фотку?
-            
+
             if (message.Type == MessageType.Text)
             {
                 await telegramBot.EditMessageTextAsync(message.Chat,
@@ -91,6 +97,52 @@ public class CalculationCommand(
             }
         }
     }
+
+    private async Task SendMessageOrEditIt(Message message, bool tryEdit, CancellationToken cancellationToken)
+    {
+        var updateMessageChat = message.Chat;
+
+        var user = new DbUser()
+        {
+            Id = updateMessageChat.Id,
+            Username = updateMessageChat.Username,
+            Firstname = updateMessageChat.FirstName ?? string.Empty,
+            Lastname = updateMessageChat.LastName
+        };
+
+
+        var dbUser = await userRepository.GetOrCreateUserFromTgUser(user);
+        var calculations = await calculationRepository.GetBalanceForUser(dbUser.Id, cancellationToken);
+
+        var keyboardMarkup = calculations.CreateMarkup(func: userBalance =>
+        {
+            var buttonText = $"{userBalance.Calculation.Name} [x{userBalance.Quota}]";
+            var buttonData = $"{BotCommands.Calculation}:{userBalance.CalculationId}";
+            return InlineKeyboardButton.WithCallbackData(buttonText, buttonData);
+        });
+
+        keyboardMarkup.AddNewRow();
+        keyboardMarkup.AddButton("Перейти к услугам", BotCommands.ListServices);
+
+        var text = "Что хочешь расчитать в первую очередь?";
+
+
+        if (tryEdit && message.Type == MessageType.Text)
+        {
+            await telegramBot.EditMessageTextAsync(message.Chat,
+                message.MessageId,
+                escapeService.EscapeMarkdown(text),
+                ParseMode.MarkdownV2,
+                replyMarkup: keyboardMarkup,
+                cancellationToken: cancellationToken);
+        }
+        else
+        {
+            await telegramBot.SendTextMessageAsync(message.Chat, text, replyMarkup: keyboardMarkup,
+                cancellationToken: cancellationToken);
+        }
+    }
+
 
     private DateChatCustomPipeline GetDateChatListener(long calculation) =>
         new(telegramBot, calculationRepository, calculationHistoryRepository, httpClientFactory)

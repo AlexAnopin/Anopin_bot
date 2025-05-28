@@ -16,7 +16,7 @@ public class ServicesCommand(ITelegramBotClient botClient, IAnalysisRepository a
         return Task.FromResult(textMessage);
     }
 
-    protected override async Task<InlineKeyboardMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override async Task<IReplyMarkup>  GetReplyMarkup(Message message, CancellationToken cancellationToken)
     {
         var analyses = await analysisRepository.GetAsync();
         var replyKeyboard =
@@ -29,7 +29,7 @@ public class ServicesCommand(ITelegramBotClient botClient, IAnalysisRepository a
             .AddNewRow()
             .AddButton(InlineKeyboardButton.WithSwitchInlineQuery("Поделиться ботом", "Бот нумеролога Анопиной Юлии"))
             .AddNewRow()
-            .AddButton("В начало", BotCommands.Start);
+            .AddButton("В начало", BotCommands.Calculation);
 
         return replyKeyboard;
     }

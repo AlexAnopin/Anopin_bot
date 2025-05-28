@@ -2,6 +2,8 @@
 @using Anopin.TelegramBot.Web.Utilities
 @using Anopin.TelegramBot.Database.Models
 @model IndexModel
+@inject IWebHostEnvironment Environment
+
 @{
     ViewData["Title"] = "Главная";
     string welcome = User.IsInRole(Roles.Admin) ? "Здарова, Админ!" : "Здарова, заебал";
@@ -10,4 +12,8 @@
 <div class="text-center">
     <h1 class="display-4">Добро пожаловать!</h1>
     <p>@welcome</p>
+    @if (Environment.IsDevelopment())
+    {
+        <p><b>Development mode</b></p>
+    }
 </div>

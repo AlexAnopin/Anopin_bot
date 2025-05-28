@@ -1,6 +1,7 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Base;
 
@@ -13,11 +14,20 @@ public abstract class CallbackCommandBase(ITelegramBotClient botClient) : Comman
 
         // TODO костыль, чтобы передать callback data
         message.AuthorSignature = callback.Data;
-        
+
         var textMessage = await GetMessageText(message, cancellationToken);
         var reply = await GetReplyMarkup(message, cancellationToken);
-
-        await Bot.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, replyMarkup: reply,
-            cancellationToken: cancellationToken);
+        if (reply is InlineKeyboardMarkup inlineKeyboard)
+        {
+            await Bot.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, parseMode: ParseMode,
+                replyMarkup: inlineKeyboard,
+                cancellationToken: cancellationToken);
+        }
+        else
+        {
+            await Bot.DeleteMessageAsync(message.Chat, message.MessageId, cancellationToken: cancellationToken);
+            await Bot.SendTextMessageAsync(message.Chat, textMessage, parseMode: ParseMode, replyMarkup: reply,
+                cancellationToken: cancellationToken);
+        }
     }
 }
