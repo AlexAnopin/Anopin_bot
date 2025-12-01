@@ -14,7 +14,7 @@ public class PolicyMessageCommand(ITelegramBotClient bot) : CommandBase(bot)
 
     protected override Task<string> GetMessageText(Message? message, CancellationToken cancellationToken)
     {
-        var text = $"Наша Политика Конфидециальности и Публичная Оферта находится <a href=\"{UrlLink}\"> по этой ссылке</a>";
+        var text = $"Наша Политика конфиденциальности и Публичная Оферта находится <a href=\"{UrlLink}\"> по этой ссылке</a>";
 
         return Task.FromResult(text);
     }

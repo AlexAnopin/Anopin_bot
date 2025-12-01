@@ -55,6 +55,9 @@ public static class TelegramExtensions
         serviceCollection.AddScoped<PolicyMessageCommand>();
         serviceCollection.AddScoped<OpenAdminPanelCommand>();
 
+        serviceCollection.AddScoped<ClearCalculationCommand>();
+        serviceCollection.AddScoped<NotificationCommand>();
+
         return serviceCollection;
     }
 

@@ -1,10 +1,10 @@
-﻿using System.Net.Http.Json;
-using System.Text.Json.Serialization;
-using Anopin.TelegramBot.Bot.Models;
+﻿using Anopin.TelegramBot.Bot.Models;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
+using Anopin.TelegramBot.Matrix.Models;
+using Anopin.TelegramBot.Matrix.Services.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -14,13 +14,11 @@ namespace Anopin.TelegramBot.Bot.Services.CustomPipeline;
 
 public class DateChatCustomPipeline(
     ITelegramBotClient botClient,
+    IUserRepository userRepository,
     ICalculationRepository calculationRepository,
-    ICalculationHistoryRepository calculationHistoryRepository,
-    IHttpClientFactory httpClientFactory) : IChatCustomPipeline
+    IMatrixService matrixService
+) : IChatCustomPipeline
 {
-    private const string BaseUrl = "https://gorbulka.ru";
-    private const string Api = "matrix/api/integration";
-
     public long CalculationId { get; set; }
 
     public async Task<CustomPipelineResult> ExecutePipeline(Message message, CancellationToken cancellationToken)
@@ -36,11 +34,7 @@ public class DateChatCustomPipeline(
         if (point.Length == 0)
             return new CustomPipelineResult(true, BotCommands.Calculation);
 
-        var request = new RequestMessage()
-        {
-            Date = date,
-            Points = point,
-        };
+        var request = new DateRequest(date, point);
 
         // TODO uncomment after rework
         // var history = await calculationHistoryRepository.AddAsync(new CalculationHistory()
@@ -53,36 +47,29 @@ public class DateChatCustomPipeline(
         //     UpdatedAt = DateTime.UtcNow,
         // });
 
-        var waitMessage = await botClient.SendTextMessageAsync(message.Chat, "Подождите, уже рассчитываем...",
-            cancellationToken: cancellationToken);
-
         try
         {
-            using var client = httpClientFactory.CreateClient();
-            client.BaseAddress = new Uri(BaseUrl);
-            var response = await client.PostAsJsonAsync(Api, request, cancellationToken);
-            response.EnsureSuccessStatusCode();
+            (string? responseMessage, bool isError) = matrixService.CalculateNearEnergyPoint(request);
 
-            var responseMessage = await response.Content
-                .ReadFromJsonAsync<ResponseMessage>(cancellationToken: cancellationToken);
-
-
-            if (string.IsNullOrEmpty(responseMessage?.Message))
+            if (string.IsNullOrEmpty(responseMessage) || isError)
                 throw new Exception("Response message was null or empty");
 
-            bool isExecuted = responseMessage.Message.IndexOf("формат", StringComparison.OrdinalIgnoreCase) < 0;
+            bool isExecuted = responseMessage.IndexOf("формат", StringComparison.OrdinalIgnoreCase) < 0;
             string? nextCommand = isExecuted ? BotCommands.ListServices : null;
-
 
             if (isExecuted)
             {
-                string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage.Message}";
+                string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage}";
 
                 // history.UpdatedAt = DateTime.UtcNow;
-                // history.Response = responseMessage.Message;
+                // history.Response = responseMessage;
                 // await calculationHistoryRepository.UpdateAsync(history);
+                var user = await userRepository.GetAsync(message.Chat.Id);
 
-                await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
+                if (user != null && user.IsAdmin == false)
+                {
+                    await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
+                }
 
                 await botClient.SendTextMessageAsync(message.Chat, textMessage,
                     parseMode: ParseMode.Html,
@@ -90,7 +77,7 @@ public class DateChatCustomPipeline(
             }
             else
             {
-                string textMessage = responseMessage.Message;
+                string textMessage = responseMessage;
                 await botClient.SendTextMessageAsync(message.Chat, textMessage, cancellationToken: cancellationToken);
             }
 
@@ -112,11 +99,6 @@ public class DateChatCustomPipeline(
 
             return new CustomPipelineResult(true, null);
         }
-        finally
-        {
-            await botClient.DeleteMessageAsync(message.Chat, waitMessage.MessageId,
-                cancellationToken: cancellationToken);
-        }
     }
 
     private static int[] GetCalculationPoints(Calculation calculation)
@@ -134,20 +116,5 @@ public class DateChatCustomPipeline(
         {
             return Array.Empty<int>();
         }
-    }
-
-
-    [Serializable]
-    public class RequestMessage
-    {
-        [JsonPropertyName("date")] public required string Date { get; set; }
-
-        [JsonPropertyName("e")] public required int[] Points { get; set; }
-    }
-
-    [Serializable]
-    public class ResponseMessage
-    {
-        [JsonPropertyName("message")] public required string Message { get; set; }
     }
 }

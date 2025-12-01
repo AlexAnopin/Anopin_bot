@@ -13,4 +13,6 @@ public interface ICalculationRepository : IRepository<Calculation>
     Task ResetUserBalance(long userId, long calculationId, CancellationToken cancellationToken = default);
 
     Task ResetUserBalance(long userId, CancellationToken cancellationToken = default);
+
+    Task ResetUsersBalance(CancellationToken cancellationToken = default);
 }

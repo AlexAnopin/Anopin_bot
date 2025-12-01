@@ -6,6 +6,8 @@ using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
+using Anopin.TelegramBot.Matrix.Services.Interfaces;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -18,12 +20,13 @@ public class CalculationCommand(
     IUserRepository userRepository,
     ICalculationRepository calculationRepository,
     ICalculationHistoryRepository calculationHistoryRepository,
+    ILogger<ICallbackCommand> logger,
     IChatListenerFactory chatListenerFactory,
-    IHttpClientFactory httpClientFactory,
+    IMatrixService matrixService,
     IMarkdownEscape escapeService) : ICallbackCommand
 {
     // Can not execute as message (not enough data)
-    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => 
+    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) =>
         await SendMessageOrEditIt(message, false, cancellationToken);
 
     public async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
@@ -110,9 +113,26 @@ public class CalculationCommand(
             Lastname = updateMessageChat.LastName
         };
 
+        IList<UserCalculationBalance> calculations;
+        try
+        {
+            var dbUser = await userRepository.GetOrCreateUserFromTgUser(user);
+            calculations = await calculationRepository.GetBalanceForUser(dbUser.Id, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error when get or create user");
+            logger.LogError("USER CHAT ID: {id}, login `{login}`", updateMessageChat.Id, updateMessageChat.Username);
 
-        var dbUser = await userRepository.GetOrCreateUserFromTgUser(user);
-        var calculations = await calculationRepository.GetBalanceForUser(dbUser.Id, cancellationToken);
+            var findUser = await userRepository.GetAsync(updateMessageChat.Id);
+            if (findUser != null)
+                logger.LogError("USER FOUNDED: {user} {login}", findUser.Id, findUser.Username);
+            else
+                logger.LogError("USER NOT FOUND.");
+
+            return;
+        }
+
 
         var keyboardMarkup = calculations.CreateMarkup(func: userBalance =>
         {
@@ -120,9 +140,6 @@ public class CalculationCommand(
             var buttonData = $"{BotCommands.Calculation}:{userBalance.CalculationId}";
             return InlineKeyboardButton.WithCallbackData(buttonText, buttonData);
         });
-
-        keyboardMarkup.AddNewRow();
-        keyboardMarkup.AddButton("Перейти к услугам", BotCommands.ListServices);
 
         var text = "Что хочешь расчитать в первую очередь?";
 
@@ -145,7 +162,7 @@ public class CalculationCommand(
 
 
     private DateChatCustomPipeline GetDateChatListener(long calculation) =>
-        new(telegramBot, calculationRepository, calculationHistoryRepository, httpClientFactory)
+        new(telegramBot, userRepository, calculationRepository, matrixService)
         {
             CalculationId = calculation
         };

@@ -107,6 +107,20 @@ internal sealed class CalculationRepository(DatabaseContext database, ILogger<IC
         await database.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task ResetUsersBalance(CancellationToken cancellationToken = default)
+    {
+        var calculations = await database.Calculations.ToListAsync(cancellationToken: cancellationToken);
+        var calculationQuota = calculations.ToDictionary(k => k.Id, v => v.QuotaPerUser);
+
+        await database.UserCalculationBalances
+            .AsQueryable()
+            .ForEachAsync(balance =>
+                    balance.Quota = calculationQuota.GetValueOrDefault(balance.CalculationId, 3),
+                cancellationToken: cancellationToken);
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<Calculation>> GetAsync()
     {
         var calc = await database.Calculations

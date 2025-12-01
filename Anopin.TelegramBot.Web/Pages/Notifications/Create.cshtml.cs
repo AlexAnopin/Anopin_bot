@@ -47,7 +47,6 @@ public class CreateModel(
             return Page();
         }
 
-        return Redirect("./Index");
         var notification = await CreateNotificationAsync();
         if (notification)
             return RedirectToPage("./Index");

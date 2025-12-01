@@ -8,6 +8,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Anopin.TelegramBot.Database\Anopin.TelegramBot.Database.csproj"/>
+        <ProjectReference Include="..\Anopin.TelegramBot.Matrix\Anopin.TelegramBot.Matrix.csproj" />
     </ItemGroup>
     
     <ItemGroup>

@@ -71,7 +71,6 @@ async function sendNotification() {
     const loading = document.getElementById("loading-modal");
     loading.classList.remove("d-none");
 
-
     console.log(formData);
     
     const obj = {
@@ -94,7 +93,7 @@ async function sendNotification() {
 
     const response = await fetch(`/api/notification/send/test/${selectedUserId}`, {
         method: 'POST',
-        body: formData,
+        body: obj,
     });
 
     loading.classList.add("d-none");
