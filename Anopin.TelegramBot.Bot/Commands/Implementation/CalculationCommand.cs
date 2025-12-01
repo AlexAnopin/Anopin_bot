@@ -80,9 +80,6 @@ public class CalculationCommand(
             long chatId = message.Chat.Id;
             chatListenerFactory.SetListener(chatId, GetDateChatListener(calculationId));
 
-
-            // TODO убрать фотку?
-
             if (message.Type == MessageType.Text)
             {
                 await telegramBot.EditMessageTextAsync(message.Chat,
@@ -134,7 +131,7 @@ public class CalculationCommand(
         }
 
 
-        var keyboardMarkup = calculations.CreateMarkup(func: userBalance =>
+        var keyboardMarkup = calculations.CreateMarkup(columns: 1, func: userBalance =>
         {
             var buttonText = $"{userBalance.Calculation.Name} [x{userBalance.Quota}]";
             var buttonData = $"{BotCommands.Calculation}:{userBalance.CalculationId}";
@@ -162,7 +159,7 @@ public class CalculationCommand(
 
 
     private DateChatCustomPipeline GetDateChatListener(long calculation) =>
-        new(telegramBot, userRepository, calculationRepository, matrixService)
+        new(telegramBot, userRepository, calculationRepository, calculationHistoryRepository, matrixService)
         {
             CalculationId = calculation
         };

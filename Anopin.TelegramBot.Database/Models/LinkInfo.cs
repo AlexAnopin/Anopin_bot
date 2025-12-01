@@ -13,6 +13,8 @@ public class LinkInfo : IEntry
     [Key]
     [Required]
     [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+
     public long Id { get; set; }
 
     /// <summary>

@@ -13,6 +13,7 @@ public class CalculationHistory : IEntry
     [Required]
     [Key]
     [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public long Id { get; set; }
 
     /// <summary>
@@ -20,7 +21,7 @@ public class CalculationHistory : IEntry
     /// </summary>
     [Required]
     [Column("user_id")]
-    [ForeignKey("users")]
+    [ForeignKey("user")]
     public long UserId { get; set; }
 
     /// <summary>

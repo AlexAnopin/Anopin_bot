@@ -16,6 +16,8 @@ public class NotificationCustomElement : IEntry
     [Key]
     [Column("id")]
     [Required]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+
     public long Id { get; set; }
 
     /// <summary>

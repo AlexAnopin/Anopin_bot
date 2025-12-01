@@ -25,7 +25,6 @@ internal sealed class AnalysisRepository(DatabaseContext database) : IAnalysisRe
 
     public async Task<Analysis> AddAsync(Analysis entry)
     {
-        entry.Id = 0;
         var newEntry = await database.Analyses.AddAsync(entry);
         await database.SaveChangesAsync();
         return newEntry.Entity;

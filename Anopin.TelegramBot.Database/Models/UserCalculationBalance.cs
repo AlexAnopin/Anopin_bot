@@ -22,7 +22,7 @@ public class UserCalculationBalance
     /// </summary>
     [Required]
     [Column("user_id")]
-    [ForeignKey("users")]
+    [ForeignKey("user")]
     public long UserId { get; set; }
 
     /// <summary>

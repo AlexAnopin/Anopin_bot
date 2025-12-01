@@ -16,6 +16,7 @@ public class UserNotification : IEntry
     [Required]
     [Key]
     [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public long Id { get; set; }
 
     /// <summary>

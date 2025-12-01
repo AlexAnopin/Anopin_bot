@@ -29,15 +29,6 @@ public class UpdateParser : IUpdateParser
         };
     }
 
-    private UpdateInfo GetMessageInfo(Message message)
-    {
-        var chatId = message.Chat.Id;
-        var userMember = message.Chat.Username;
-        var userMessage = message.Text;
-
-        return new UpdateInfo(chatId, userMember, userMessage, message.Chat.Type);
-    }
-
     private UpdateInfo? GetCallbackQueryInfo(CallbackQuery callbackQuery)
     {
         // Message сообщения, которое отправил бот (у которого нажали кнопку)
@@ -45,5 +36,17 @@ public class UpdateParser : IUpdateParser
         return message == null ? null : GetMessageInfo(message);
     }
 
-    private UpdateInfo? GetUnknownInfo() => null;
+    private static UpdateInfo GetMessageInfo(Message message)
+    {
+        var chatId = message.Chat.Id;
+        var userMember = message.Chat.Username;
+        var userMessage = message.Text;
+        var userLastname = message.Chat.LastName;
+        var userFirstname = message.Chat.FirstName;
+        var chatType = message.Chat.Type;
+        
+        return new UpdateInfo(chatId, userMember, userMessage, chatType, userFirstname, userLastname);
+    }
+
+    private static UpdateInfo? GetUnknownInfo() => null;
 }

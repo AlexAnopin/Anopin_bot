@@ -30,17 +30,13 @@ internal sealed class CalculationHistoryRepository(DatabaseContext database) : I
 
     public async Task<CalculationHistory> AddAsync(CalculationHistory entry)
     {
-        entry.Id = 0;
         var history = await database.CalculationHistories.AddAsync(entry);
+        await database.SaveChangesAsync();
         return history.Entity;
     }
 
     public async Task<CalculationHistory?> UpdateAsync(CalculationHistory entry)
     {
-        var history = await GetAsync(entry.Id);
-        if (history == null)
-            return null;
-
         database.CalculationHistories.Update(entry);
         await database.SaveChangesAsync();
         return entry;

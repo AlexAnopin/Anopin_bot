@@ -1,5 +1,6 @@
 ﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
+using Anopin.TelegramBot.Database.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
@@ -12,6 +13,7 @@ namespace Anopin.TelegramBot.Bot.Services;
 internal sealed class Receiver(
     ILogger<IUpdateHandler> logger,
     IUpdateParser updateParser,
+    IUserRepository userRepository,
     IServiceProvider serviceProvider) : IUpdateHandler
 {
     private readonly Dictionary<long, UserPipeline> _pipelines = new(128);
@@ -50,6 +52,17 @@ internal sealed class Receiver(
             messageInfo.Username,
             messageInfo.ChatId);
 
+        var user = await userRepository.GetAsync(messageInfo.ChatId);
+
+        if (user != null)
+        {
+            user.LastMessage = DateTime.UtcNow;
+            user.Firstname = messageInfo.Firstname ?? user.Firstname;
+            user.Lastname = messageInfo.Lastname ?? user.Lastname;
+            user.Username = messageInfo.Username ?? user.Username;
+            await userRepository.UpdateAsync(user);
+        }
+        
         var pipeline = GetOrCreateUserPipeline(botClient, messageInfo.ChatId);
         await pipeline.ReceiveUpdate(update, cancellationToken);
     }

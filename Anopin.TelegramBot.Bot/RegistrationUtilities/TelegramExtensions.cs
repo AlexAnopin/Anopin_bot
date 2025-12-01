@@ -22,6 +22,8 @@ public static class TelegramExtensions
             throw new NullReferenceException("Credentials is empty is application.json");
 
         serviceCollection.AddSingleton<ITelegramBotClient, TelegramBotClient>(_ => new TelegramBotClient(token));
+        serviceCollection.AddSingleton<IContextDirtyService, DirtyContextService>();
+
 
         serviceCollection
             .AddBotCommands()

@@ -16,6 +16,8 @@ public class CustomElement : IEntry
     [Required]
     [Key]
     [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+
     public long Id { get; set; }
 
     /// <summary>

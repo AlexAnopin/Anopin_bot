@@ -16,6 +16,7 @@ public class DateChatCustomPipeline(
     ITelegramBotClient botClient,
     IUserRepository userRepository,
     ICalculationRepository calculationRepository,
+    ICalculationHistoryRepository calculationHistoryRepository,
     IMatrixService matrixService
 ) : IChatCustomPipeline
 {
@@ -36,16 +37,15 @@ public class DateChatCustomPipeline(
 
         var request = new DateRequest(date, point);
 
-        // TODO uncomment after rework
-        // var history = await calculationHistoryRepository.AddAsync(new CalculationHistory()
-        // {
-        //     UserId = message.Chat.Id,
-        //     CalculationId = CalculationId,
-        //     Request = date,
-        //     Response = null,
-        //     CreatedAt = DateTime.UtcNow,
-        //     UpdatedAt = DateTime.UtcNow,
-        // });
+        var history = await calculationHistoryRepository.AddAsync(new CalculationHistory()
+        {
+            UserId = message.Chat.Id,
+            CalculationId = CalculationId,
+            Request = date,
+            Response = null,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        });
 
         try
         {
@@ -61,9 +61,9 @@ public class DateChatCustomPipeline(
             {
                 string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage}";
 
-                // history.UpdatedAt = DateTime.UtcNow;
-                // history.Response = responseMessage;
-                // await calculationHistoryRepository.UpdateAsync(history);
+                history.UpdatedAt = DateTime.UtcNow;
+                history.Response = responseMessage;
+                await calculationHistoryRepository.UpdateAsync(history);
                 var user = await userRepository.GetAsync(message.Chat.Id);
 
                 if (user != null && user.IsAdmin == false)

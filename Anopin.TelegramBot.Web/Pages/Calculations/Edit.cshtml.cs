@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Anopin.TelegramBot.Web.Pages.Calculations;
 
-public class EditModel(ICalculationRepository calculationRepository) : PageModel
+public class EditModel(ICalculationRepository calculationRepository, IContextDirtyService dirtyService) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
 
@@ -60,6 +61,8 @@ public class EditModel(ICalculationRepository calculationRepository) : PageModel
             calculation.Name = Input.Name ?? calculation.Name;
             calculation.CalculationNumbers = Input.Numbers ?? calculation.CalculationNumbers;
             calculation.QuotaPerUser = Input.QuotaPerUser;
+
+            dirtyService.MarkContextDirty();
 
             var result = await calculationRepository.UpdateAsync(calculation);
             if (result == null)

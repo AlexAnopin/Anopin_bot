@@ -5,7 +5,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
-using Telegram.Bot.Types;
 
 namespace Anopin.TelegramBot.Bot;
 
@@ -24,8 +23,33 @@ public sealed class ServiceWorker(
     {
         logger.LogInformation("Service started: {now}", DateTime.Now);
         stoppingToken.Register(() => logger.LogInformation("Service stopped."));
-        await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
-        await ScopeJob(scope, stoppingToken);
+
+        while (stoppingToken.IsCancellationRequested == false)
+        {
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
+            _ = Task.Run(async () =>
+            {
+                await WaitForDbScopeUpdated(stoppingToken);
+                logger.LogInformation("Need to restart service!!!");
+                await cts.CancelAsync();
+            }, stoppingToken);
+
+
+            await ScopeJob(scope, cts.Token);
+        }
+    }
+
+    private async Task WaitForDbScopeUpdated(CancellationToken cancellationToken)
+    {
+        var service = serviceProvider.GetRequiredService<IContextDirtyService>();
+        while (cancellationToken.IsCancellationRequested == false)
+        {
+            if (service.IsContextDirty)
+                return;
+
+            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+        }
     }
 
     private async Task ScopeJob(AsyncServiceScope scope, CancellationToken stoppingToken)
@@ -64,6 +88,7 @@ public sealed class ServiceWorker(
         {
             try
             {
+                logger.LogInformation("Start receive async!");
                 await telegramBot.ReceiveAsync(
                     updateHandler: updateHandler,
                     receiverOptions: ReceiverOptions,

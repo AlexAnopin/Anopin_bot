@@ -16,6 +16,8 @@ public class Notification : ITrackableEntry
     [Required]
     [Key]
     [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+
     public long Id { get; set; }
 
     /// <summary>
