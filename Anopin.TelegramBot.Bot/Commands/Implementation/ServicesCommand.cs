@@ -1,4 +1,5 @@
-﻿using Anopin.TelegramBot.Bot.Commands.Base;
+﻿using System.Web;
+using Anopin.TelegramBot.Bot.Commands.Base;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Telegram.Bot;
@@ -25,8 +26,6 @@ public class ServicesCommand(ITelegramBotClient botClient, IAnalysisRepository a
 
         replyKeyboard.AddNewRow()
             .AddButton(InlineKeyboardButton.WithUrl("ОБУЧЕНИЕ", @"https://taplink.cc/anopina/p/e8a1eb"))
-            .AddNewRow()
-            .AddButton(InlineKeyboardButton.WithUrl("Связаться со мной", @"https://t.me/anopinacolada"))
             .AddNewRow()
             .AddButton(InlineKeyboardButton.WithSwitchInlineQuery("Поделиться ботом", "Бот нумеролога Анопиной Юлии"));
 

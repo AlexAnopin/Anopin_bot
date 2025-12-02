@@ -19,17 +19,19 @@
         <th>Наименование</th>
         <th>Кол-во по умолчанию для новых пользователей</th>
         <th>Цифры для расчёта</th>
+        <th>Сообщение после</th>
         <th></th>
     </tr>
     </thead>
     <tbody>
-    @foreach (var user in Model.Calculations)
+    @foreach (var calc in Model.Calculations)
     {
         <tr>
-            <td>@user.Id</td>
-            <td>@user.Name</td>
-            <td>@user.QuotaPerUser</td>
-            <td>@user.CalculationNumbers</td>
+            <td>@calc.Id</td>
+            <td>@calc.Name</td>
+            <td>@calc.QuotaPerUser</td>
+            <td>@calc.CalculationNumbers</td>
+            <td>@calc.AfterMessage</td>
             <td class="text-end">
                 <!-- Кнопка с действиями -->
                 <div class="dropdown">
@@ -38,12 +40,12 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
-                            <a class="dropdown-item" asp-page="./Edit" asp-route-id="@user.Id" style="cursor: pointer;">
+                            <a class="dropdown-item" asp-page="./Edit" asp-route-id="@calc.Id" style="cursor: pointer;">
                                 <i class="bi bi-pencil-square"></i> Изменить
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item text-danger" asp-page="./Delete" asp-route-id="@user.Id" style="cursor: pointer;">
+                            <a class="dropdown-item text-danger" asp-page="./Delete" asp-route-id="@calc.Id" style="cursor: pointer;">
                                 <i class="bi bi-trash"></i> Удалить
                             </a>
                         </li>

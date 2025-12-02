@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace Anopin.TelegramBot.Web.Pages.CustomElements;
 
 [Authorize(Policy = Roles.AdminPolicy)]
-public class EditModel(ICustomElementRepository repository) : PageModel
+public class EditModel(ICustomElementRepository repository, IRestartService restartService) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
 
@@ -70,6 +71,7 @@ public class EditModel(ICustomElementRepository repository) : PageModel
                 return BadRequest();
         }
 
+        restartService.RequestRestart();
         return RedirectToPage("./Index");
     }
 

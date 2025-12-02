@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Anopin.TelegramBot.Web.Pages.Analysis;
 
-public class EditModel(IAnalysisRepository analysisRepository) : PageModel
+public class EditModel(IAnalysisRepository analysisRepository, IRestartService restartService) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
 
@@ -64,6 +65,7 @@ public class EditModel(IAnalysisRepository analysisRepository) : PageModel
                 return BadRequest();
         }
 
+        restartService.RequestRestart();
         return RedirectToPage("./Index");
     }
 

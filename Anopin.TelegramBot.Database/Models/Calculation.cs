@@ -44,4 +44,12 @@ public class Calculation : IEntry
     [Required]
     [Column("calculation_numbers")]
     public required string CalculationNumbers { get; set; }
+
+
+    /// <summary>
+    /// Дополнительное сообщение после расчета
+    /// </summary>
+    [Column("after_message")]
+    [MaxLength(1024)]
+    public string? AfterMessage { get; set; }
 }

@@ -47,7 +47,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("analyses", (string)null);
+                    b.ToTable("analyses");
 
                     b.HasData(
                         new
@@ -103,6 +103,11 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("AfterMessage")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("after_message");
+
                     b.Property<string>("CalculationNumbers")
                         .IsRequired()
                         .HasColumnType("text")
@@ -119,7 +124,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("calculations", (string)null);
+                    b.ToTable("calculations");
 
                     b.HasData(
                         new
@@ -193,7 +198,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("calculation_history", (string)null);
+                    b.ToTable("calculation_history");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.CustomElement", b =>
@@ -230,7 +235,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("custom_elements", (string)null);
+                    b.ToTable("custom_elements");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.DbUser", b =>
@@ -261,7 +266,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("user", (string)null);
+                    b.ToTable("user");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.Notification", b =>
@@ -299,7 +304,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("notifications", (string)null);
+                    b.ToTable("notifications");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationCustomElement", b =>
@@ -331,7 +336,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasIndex("NotificationId");
 
-                    b.ToTable("notification_custom_elements", (string)null);
+                    b.ToTable("notification_custom_elements");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.UserCalculationBalance", b =>
@@ -361,7 +366,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("user_balance_calculation", (string)null);
+                    b.ToTable("user_balance_calculation");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.UserNotification", b =>
@@ -395,7 +400,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("user_notifications", (string)null);
+                    b.ToTable("user_notifications");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.CalculationHistory", b =>

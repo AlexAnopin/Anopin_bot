@@ -1,10 +1,12 @@
-﻿using Anopin.TelegramBot.Bot.Models;
+﻿using System.Text;
+using Anopin.TelegramBot.Bot.Models;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Anopin.TelegramBot.Matrix.Models;
 using Anopin.TelegramBot.Matrix.Services.Interfaces;
+using Microsoft.Extensions.Primitives;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -59,7 +61,15 @@ public class DateChatCustomPipeline(
 
             if (isExecuted)
             {
-                string textMessage = $"<b>{calculation.Name}</b>: Ближайший возраст {responseMessage}";
+                var sb = new StringBuilder();
+                sb.Append("<b>")
+                    .Append(calculation.Name)
+                    .Append("</b>: Ближайший возраст ")
+                    .AppendLine(responseMessage);
+
+                if (!string.IsNullOrEmpty(calculation.AfterMessage))
+                    sb.AppendLine()
+                        .AppendLine(calculation.AfterMessage);
 
                 history.UpdatedAt = DateTime.UtcNow;
                 history.Response = responseMessage;
@@ -71,7 +81,7 @@ public class DateChatCustomPipeline(
                     await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
                 }
 
-                await botClient.SendTextMessageAsync(message.Chat, textMessage,
+                await botClient.SendTextMessageAsync(message.Chat, sb.ToString(),
                     parseMode: ParseMode.Html,
                     cancellationToken: cancellationToken);
             }

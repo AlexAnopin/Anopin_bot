@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Anopin.TelegramBot.Web.Pages.Calculations;
 
-public class EditModel(ICalculationRepository calculationRepository, IContextDirtyService dirtyService) : PageModel
+public class EditModel(ICalculationRepository calculationRepository, IRestartService restartService) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
 
@@ -27,7 +27,8 @@ public class EditModel(ICalculationRepository calculationRepository, IContextDir
             Id = calculation.Id,
             Numbers = calculation.CalculationNumbers,
             QuotaPerUser = calculation.QuotaPerUser,
-            Name = calculation.Name
+            Name = calculation.Name,
+            AfterMessage = calculation.AfterMessage
         };
 
         return Page();
@@ -47,7 +48,8 @@ public class EditModel(ICalculationRepository calculationRepository, IContextDir
             {
                 CalculationNumbers = Input.Numbers!,
                 Name = Input.Name!,
-                QuotaPerUser = Input.QuotaPerUser
+                QuotaPerUser = Input.QuotaPerUser,
+                AfterMessage = Input.AfterMessage
             };
 
             await calculationRepository.AddAsync(calculation);
@@ -61,14 +63,14 @@ public class EditModel(ICalculationRepository calculationRepository, IContextDir
             calculation.Name = Input.Name ?? calculation.Name;
             calculation.CalculationNumbers = Input.Numbers ?? calculation.CalculationNumbers;
             calculation.QuotaPerUser = Input.QuotaPerUser;
-
-            dirtyService.MarkContextDirty();
+            calculation.AfterMessage = Input.AfterMessage;
 
             var result = await calculationRepository.UpdateAsync(calculation);
             if (result == null)
                 return BadRequest();
         }
 
+        restartService.RequestRestart();
         return RedirectToPage("./Index");
     }
 
@@ -89,5 +91,8 @@ public class EditModel(ICalculationRepository calculationRepository, IContextDir
         [DisplayName("Значение по умолчанию для нового пользователя")]
         [Required(ErrorMessage = "Поле 'Значение по умолчанию' обязательно для заполнения.")]
         public int QuotaPerUser { get; set; }
+
+        [DisplayName("Сообщение после расчёта")]
+        public string? AfterMessage { get; set; }
     }
 }

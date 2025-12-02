@@ -1,0 +1,44 @@
+﻿@model TimeSpan?
+
+@if (Model != null)
+{
+    <div id="restart-timer" class="alert alert-warning" style="margin-bottom:10px">
+        Изменения в бота вступят через @Model.Value.ToString("mm':'ss")
+    </div>
+    
+    <script>
+        
+        (function () {
+            const totalMs = @Model.Value.TotalMilliseconds
+            let remaining = totalMs
+            
+            const  el = document.getElementById("restart-timer");
+            
+            function format(ms) {
+                const totalSeconds = Math.floor(ms /1000);
+                const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+                const  seconds = (totalSeconds % 60).toString().padStart(2, '0');
+                return `${minutes}:${seconds}`;
+            }
+            
+            function tick() {
+                remaining -= 1000
+                
+                if (remaining <= 0) {
+                    el.textContent = "Бот перезапускается";
+                    return;
+                } else if (remaining <= -3000) {
+                    clearInterval(timer);
+                    window.location.reload();
+                    return;    
+                }
+                
+                el.textContent = "Изменения в бота вступят через " + format(remaining);
+            }
+            
+            const  timer = setInterval(tick, 1000);
+            })();
+        
+    </script>
+}
+

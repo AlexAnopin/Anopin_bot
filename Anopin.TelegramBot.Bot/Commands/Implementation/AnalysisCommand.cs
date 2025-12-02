@@ -1,5 +1,8 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Text;
+using System.Text.RegularExpressions;
 using Anopin.TelegramBot.Bot.Commands.Interfaces;
+using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Telegram.Bot;
@@ -9,7 +12,10 @@ using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 
-public class AnalysisCommand(ITelegramBotClient botClient, IAnalysisRepository analysisRepository) : ICallbackCommand
+public class AnalysisCommand(
+    ITelegramBotClient botClient,
+    IAnalysisRepository analysisRepository,
+    IButtonUrlFactory urlFactory) : ICallbackCommand
 {
     public async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
     {
@@ -30,8 +36,17 @@ public class AnalysisCommand(ITelegramBotClient botClient, IAnalysisRepository a
             return;
 
         var textMessage = analysis.FullText;
+        var prefilledSb = new StringBuilder();
+        prefilledSb.AppendLine("Здравствуйте!")
+            .Append("Пишу вам из Бота ЭНА, я хочу заказать разбор **")
+            .Append(analysis.Name)
+            .Append("**");
+
+        var keyboardButton = urlFactory.GenerateLinkWithPrefilledText("Для заказа нажми сюда", analysis.Link.OrEmpty(),
+            prefilledSb.ToString());
+
         var reply = new InlineKeyboardMarkup()
-            .AddButton(InlineKeyboardButton.WithUrl("Для заказа нажми сюда", analysis.Link.OrEmpty()))
+            .AddButton(keyboardButton)
             .AddNewRow()
             .AddButton("Назад", BotCommands.ListServices);
 

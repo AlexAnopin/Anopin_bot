@@ -30,6 +30,12 @@
         <span asp-validation-for="Input.Numbers" class="text-danger"></span>
     </div>
 
+    <div class="form-group mb-3">
+        <label asp-for="Input.AfterMessage">Сообщение после</label>
+        <textarea asp-for="Input.AfterMessage" class="form-control"></textarea>
+        <span asp-validation-for="Input.AfterMessage" class="text-danger"></span>
+    </div>
+
     <button type="submit" class="btn btn-primary">Сохранить</button>
     <a asp-page="./Index" class="btn btn-secondary">Отмена</a>
 </form>

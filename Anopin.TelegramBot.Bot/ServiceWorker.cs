@@ -11,7 +11,9 @@ namespace Anopin.TelegramBot.Bot;
 public sealed class ServiceWorker(
     ILogger<ServiceWorker> logger,
     ITelegramBotClient telegramBot,
-    IServiceProvider serviceProvider) : BackgroundService
+    IServiceProvider serviceProvider,
+    IRestartService restartService
+) : BackgroundService
 {
     private static readonly ReceiverOptions ReceiverOptions = new ReceiverOptions()
     {
@@ -30,25 +32,13 @@ public sealed class ServiceWorker(
             await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
             _ = Task.Run(async () =>
             {
-                await WaitForDbScopeUpdated(stoppingToken);
+                await restartService.WaitForRestartAsync(stoppingToken);
                 logger.LogInformation("Need to restart service!!!");
                 await cts.CancelAsync();
             }, stoppingToken);
 
 
             await ScopeJob(scope, cts.Token);
-        }
-    }
-
-    private async Task WaitForDbScopeUpdated(CancellationToken cancellationToken)
-    {
-        var service = serviceProvider.GetRequiredService<IContextDirtyService>();
-        while (cancellationToken.IsCancellationRequested == false)
-        {
-            if (service.IsContextDirty)
-                return;
-
-            await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
         }
     }
 
