@@ -58,12 +58,13 @@ public class DateChatCustomPipeline(
 
             bool isExecuted = responseMessage.IndexOf("формат", StringComparison.OrdinalIgnoreCase) < 0;
             string? nextCommand = isExecuted ? BotCommands.ListServices : null;
-
+            var calculationName = string.IsNullOrEmpty(calculation.AlternativeName) ? calculation.Name : calculation.AlternativeName;
+            
             if (isExecuted)
             {
                 var sb = new StringBuilder();
                 sb.Append("<b>")
-                    .Append(calculation.Name)
+                    .Append(calculationName)
                     .Append("</b>: Ближайший возраст ")
                     .AppendLine(responseMessage);
 

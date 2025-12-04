@@ -52,4 +52,11 @@ public class Calculation : IEntry
     [Column("after_message")]
     [MaxLength(1024)]
     public string? AfterMessage { get; set; }
+    
+    /// <summary>
+    /// Альтернативное название при ответе, может не быть, тогда используется Name.
+    /// </summary>
+    [Column("alternative_name")]
+    [MaxLength(256)]
+    public string? AlternativeName { get; set; }
 }

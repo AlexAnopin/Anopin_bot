@@ -17,6 +17,7 @@
     <tr>
         <th>ID расчёта</th>
         <th>Наименование</th>
+        <th>Наименование при ответе</th>
         <th>Кол-во по умолчанию для новых пользователей</th>
         <th>Цифры для расчёта</th>
         <th>Сообщение после</th>
@@ -29,6 +30,7 @@
         <tr>
             <td>@calc.Id</td>
             <td>@calc.Name</td>
+            <td>@(calc.AlternativeName ?? "--")</td>
             <td>@calc.QuotaPerUser</td>
             <td>@calc.CalculationNumbers</td>
             <td>@calc.AfterMessage</td>

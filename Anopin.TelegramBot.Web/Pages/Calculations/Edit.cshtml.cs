@@ -28,7 +28,8 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
             Numbers = calculation.CalculationNumbers,
             QuotaPerUser = calculation.QuotaPerUser,
             Name = calculation.Name,
-            AfterMessage = calculation.AfterMessage
+            AfterMessage = calculation.AfterMessage,
+            AlternativeName = calculation.AlternativeName
         };
 
         return Page();
@@ -49,7 +50,8 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
                 CalculationNumbers = Input.Numbers!,
                 Name = Input.Name!,
                 QuotaPerUser = Input.QuotaPerUser,
-                AfterMessage = Input.AfterMessage
+                AfterMessage = Input.AfterMessage,
+                AlternativeName = Input.AlternativeName
             };
 
             await calculationRepository.AddAsync(calculation);
@@ -64,6 +66,7 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
             calculation.CalculationNumbers = Input.Numbers ?? calculation.CalculationNumbers;
             calculation.QuotaPerUser = Input.QuotaPerUser;
             calculation.AfterMessage = Input.AfterMessage;
+            calculation.AlternativeName = Input.AlternativeName;
 
             var result = await calculationRepository.UpdateAsync(calculation);
             if (result == null)
@@ -91,6 +94,9 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
         [DisplayName("Значение по умолчанию для нового пользователя")]
         [Required(ErrorMessage = "Поле 'Значение по умолчанию' обязательно для заполнения.")]
         public int QuotaPerUser { get; set; }
+        
+        [DisplayName("Название расчета при ответе")]
+        public string? AlternativeName { get; set; }
 
         [DisplayName("Сообщение после расчёта")]
         public string? AfterMessage { get; set; }

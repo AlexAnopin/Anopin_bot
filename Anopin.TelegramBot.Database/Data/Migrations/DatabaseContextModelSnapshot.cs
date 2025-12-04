@@ -108,6 +108,11 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasColumnType("character varying(1024)")
                         .HasColumnName("after_message");
 
+                    b.Property<string>("AlternativeName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("alternative_name");
+
                     b.Property<string>("CalculationNumbers")
                         .IsRequired()
                         .HasColumnType("text")

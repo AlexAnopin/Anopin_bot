@@ -18,6 +18,12 @@
         <span asp-validation-for="Input.Name" class="text-danger"></span>
     </div>
 
+        <div class="form-group mb-3">
+            <label asp-for="Input.AlternativeName"></label>
+            <input asp-for="Input.AlternativeName" class="form-control"/>
+            <span asp-validation-for="Input.AlternativeName" class="text-danger"></span>
+        </div>
+    
     <div class="form-group mb-3">
         <label asp-for="Input.QuotaPerUser"></label>
         <input asp-for="Input.QuotaPerUser" class="form-control"/>
