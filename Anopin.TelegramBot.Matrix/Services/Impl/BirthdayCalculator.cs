@@ -15,7 +15,7 @@ public sealed class BirthdayCalculator(IDateService dateService) : IBirthdayCalc
         if (alreadyWas) 
             currentYear++;
 
-        // fix 29/02 bug
+        // fix 29/02
         int day = Math.Min(birthday.Day, DateTime.DaysInMonth(currentYear, birthday.Month));
         var nextBirthday = new DateTime(currentYear, birthday.Month, day);
         var info = new BirthdayInfo(nextBirthday, alreadyWas, years);

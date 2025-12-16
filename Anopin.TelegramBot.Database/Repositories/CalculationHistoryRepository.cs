@@ -5,51 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Anopin.TelegramBot.Database.Repositories;
 
-internal sealed class CalculationHistoryRepository(DatabaseContext database) : ICalculationHistoryRepository
+internal sealed class CalculationHistoryRepository(DatabaseContext database)
+    : RepositoryBase<CalculationHistory>(database), ICalculationHistoryRepository
 {
-    public async Task<IList<CalculationHistory>> GetUserHistory(long userId,
-        CancellationToken cancellationToken = default) =>
-        await database.CalculationHistories.Where(x => x.UserId == userId)
+    public override async Task<IEnumerable<CalculationHistory>> GetAsync(CancellationToken cancellationToken)
+    {
+        var history = await Query()
             .OrderBy(a => a.Id)
             .ToListAsync(cancellationToken: cancellationToken);
 
-    public async Task<IEnumerable<CalculationHistory>> GetAsync()
-    {
-        var history = await database.CalculationHistories
-            .OrderBy(a => a.Id)
-            .ToListAsync();
-        
         return history;
-    }
-
-    public async Task<CalculationHistory?> GetAsync(long byId)
-    {
-        var history = await database.CalculationHistories.FindAsync(byId);
-        return history;
-    }
-
-    public async Task<CalculationHistory> AddAsync(CalculationHistory entry)
-    {
-        var history = await database.CalculationHistories.AddAsync(entry);
-        await database.SaveChangesAsync();
-        return history.Entity;
-    }
-
-    public async Task<CalculationHistory?> UpdateAsync(CalculationHistory entry)
-    {
-        database.CalculationHistories.Update(entry);
-        await database.SaveChangesAsync();
-        return entry;
-    }
-
-    public async Task<bool> DeleteAsync(long byId)
-    {
-        var history = await GetAsync(byId);
-        if (history == null)
-            return false;
-
-        database.CalculationHistories.Remove(history);
-        await database.SaveChangesAsync();
-        return true;
     }
 }

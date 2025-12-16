@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Anopin.TelegramBot.Database.Interfaces;
 
 namespace Anopin.TelegramBot.Database.Models;
 
@@ -7,7 +8,7 @@ namespace Anopin.TelegramBot.Database.Models;
 /// Баланс пользователей по расчётам
 /// </summary>
 [Table("user_balance_calculation")]
-public class UserCalculationBalance
+public class UserCalculationBalance : IEntry
 {
     /// <summary>
     /// Id

@@ -17,7 +17,6 @@ public class Notification : ITrackableEntry
     [Key]
     [Column("id")]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-
     public long Id { get; set; }
 
     /// <summary>
@@ -29,18 +28,16 @@ public class Notification : ITrackableEntry
     public required string Name { get; set; }
 
     /// <summary>
-    /// Контент уведомления
-    /// </summary>
-    [Required]
-    [Column("content")]
-    [MaxLength(3000)]
-    public required string Content { get; set; }
-
-    /// <summary>
     /// Статус уведомления
     /// </summary>
     [Column("status")]
     public JobStatus Status { get; set; } = JobStatus.Created;
+
+    /// <summary>
+    /// Тип уведомления.
+    /// </summary>
+    [Column("type")]
+    public NotificationType NotificationType { get; set; } = NotificationType.Text;
 
     /// <summary>
     /// Дата создания уведомления
@@ -59,6 +56,9 @@ public class Notification : ITrackableEntry
     public virtual ICollection<UserNotification> Users { get; set; } = new List<UserNotification>();
 
     // Navigation property for custom elements
-    [InverseProperty(nameof(NotificationCustomElement.Notification))]
-    public virtual ICollection<NotificationCustomElement> Elements { get; set; } = new List<NotificationCustomElement>();
+    [InverseProperty(nameof(NotificationElement.Notification))]
+    public virtual ICollection<NotificationElement> Elements { get; set; } = new List<NotificationElement>();
+
+    [InverseProperty(nameof(NotificationContent.Notification))]
+    public virtual NotificationContent Content { get; set; } = null!;
 }

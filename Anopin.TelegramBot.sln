@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Anopin.TelegramBot.Matrix",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Anopin.TelegramBot.Tests", "Anopin.TelegramBot.Tests\Anopin.TelegramBot.Tests.csproj", "{F7AEF4D4-AE9E-4ED5-96F2-CF4352FF2BA9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Anopin.TelegramBot.UseCases", "Anopin.TelegramBot.UseCases\Anopin.TelegramBot.UseCases.csproj", "{A2C76BD0-5A5D-4DF7-BE2A-0BFEBB32F611}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +38,9 @@ Global
 		{F7AEF4D4-AE9E-4ED5-96F2-CF4352FF2BA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F7AEF4D4-AE9E-4ED5-96F2-CF4352FF2BA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F7AEF4D4-AE9E-4ED5-96F2-CF4352FF2BA9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2C76BD0-5A5D-4DF7-BE2A-0BFEBB32F611}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2C76BD0-5A5D-4DF7-BE2A-0BFEBB32F611}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2C76BD0-5A5D-4DF7-BE2A-0BFEBB32F611}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2C76BD0-5A5D-4DF7-BE2A-0BFEBB32F611}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

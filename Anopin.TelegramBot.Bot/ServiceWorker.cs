@@ -9,10 +9,10 @@ using Telegram.Bot.Polling;
 namespace Anopin.TelegramBot.Bot;
 
 public sealed class ServiceWorker(
-    ILogger<ServiceWorker> logger,
     ITelegramBotClient telegramBot,
     IServiceProvider serviceProvider,
-    IRestartService restartService
+    IRestartService restartService,
+    ILogger<ServiceWorker> logger
 ) : BackgroundService
 {
     private static readonly ReceiverOptions ReceiverOptions = new ReceiverOptions()
@@ -47,18 +47,17 @@ public sealed class ServiceWorker(
         try
         {
             var updateHandler = scope.ServiceProvider.GetRequiredService<IUpdateHandler>();
-            var botInfoHolder = scope.ServiceProvider.GetRequiredService<IBotInfoHolder>();
+            var botInfoHolder = scope.ServiceProvider.GetRequiredService<IBotInfoSetter>();
 
-            var botInfo = await telegramBot.GetMeAsync(stoppingToken);
-            var groupInfo = await telegramBot.GetChatAsync("@anopina_ms", cancellationToken: stoppingToken);
-
+            var botInfo = await telegramBot.GetMe(stoppingToken);
+            var groupInfo = await telegramBot.GetChat($"@{botInfoHolder.GroupName}", cancellationToken: stoppingToken);
 
             var commandFactory = scope.ServiceProvider.GetRequiredService<ICommandFactory>();
-            await telegramBot.SetMyCommandsAsync(commandFactory.GetDefaultCommands(), cancellationToken: stoppingToken);
+            await telegramBot.SetMyCommands(commandFactory.GetDefaultCommands(), cancellationToken: stoppingToken);
 
             logger.LogInformation("Start Receive from bot: {bot_name}", botInfo.Username);
-            botInfoHolder.BotUser = botInfo;
-            botInfoHolder.ChannelInfo = groupInfo;
+            botInfoHolder.SetBot(botInfo);
+            botInfoHolder.SetChannel(groupInfo);
             await ReceiveLoop(updateHandler, stoppingToken);
         }
         catch (TaskCanceledException)

@@ -81,12 +81,12 @@
                 Доступные кнопки
             </button>
             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" id="dropdownElements">
-                @foreach (var customElement in Model.CustomElements)
-                {
-                    <li>
-                        <button class="dropdown-item" type="button" data-id="@customElement.Id" onclick="onElementCreated(@customElement.Id)">@customElement.KeyName</button>
-                    </li>
-                }
+                @* TODO @foreach (var customElement in Model.CustomElements) *@
+                @* { *@
+                @*     <li> *@
+                @*         <button class="dropdown-item" type="button" data-id="@customElement.Id" onclick="onElementCreated(@customElement.Id)">@customElement.KeyName</button> *@
+                @*     </li> *@
+                @* } *@
             </ul>
         </div>
     </div>

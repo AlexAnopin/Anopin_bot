@@ -17,11 +17,10 @@ public class ServicesCommand(ITelegramBotClient botClient, IAnalysisRepository a
         return Task.FromResult(textMessage);
     }
 
-    protected override async Task<IReplyMarkup>  GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override async ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
     {
         var analyses = await analysisRepository.GetAsync();
-        var replyKeyboard =
-            analyses.CreateMarkup(func: a =>
+        var replyKeyboard = analyses.CreateMarkup(func: a =>
                 InlineKeyboardButton.WithCallbackData(a.Name, $"{BotCommands.Analysis}:{a.Id}"));
 
         replyKeyboard.AddNewRow()

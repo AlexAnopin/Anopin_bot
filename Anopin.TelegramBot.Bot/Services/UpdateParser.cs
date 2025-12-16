@@ -13,10 +13,9 @@ public class UpdateParser : IUpdateParser
             {Message: { } message} => GetMessageInfo(message),
             {CallbackQuery: { } callbackQuery} => GetCallbackQueryInfo(callbackQuery),
 
-            // TODO skip if message was edited
+            // skip if message was edited
             // {EditedMessage: { } message} => GetMessageInfo(message),
-
-            
+            // skip other messages
             // {InlineQuery: { } inlineQuery} => InlineQuery(inlineQuery),
             // {ChosenInlineResult: { } chosenInlineResult} => OnChosenInlineResult(chosenInlineResult),
             // {Poll: { } poll} => OnPoll(poll),
@@ -44,7 +43,7 @@ public class UpdateParser : IUpdateParser
         var userLastname = message.Chat.LastName;
         var userFirstname = message.Chat.FirstName;
         var chatType = message.Chat.Type;
-        
+
         return new UpdateInfo(chatId, userMember, userMessage, chatType, userFirstname, userLastname);
     }
 

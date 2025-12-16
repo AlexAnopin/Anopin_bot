@@ -60,7 +60,7 @@ public class UserPipeline(
         if (await CheckUserIsChatMember(cancellationToken) == false)
         {
             var subscribeCommand = commandFactory.GetCallbackCommand(BotCommands.CheckSubscribe);
-            await telegramBot.AnswerCallbackQueryAsync(callbackQuery.Id, cancellationToken: cancellationToken);
+            await telegramBot.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: cancellationToken);
 
             if (callbackData != BotCommands.CheckSubscribe)
                 await subscribeCommand!.ExecuteFromCallback(callbackQuery, cancellationToken);
@@ -91,7 +91,7 @@ public class UserPipeline(
 
         var channelId = botInfoHolder.ChannelInfo.Id;
         ChatMember chatMember =
-            await telegramBot.GetChatMemberAsync(channelId, chatId, cancellationToken: cancellationToken);
+            await telegramBot.GetChatMember(channelId, chatId, cancellationToken: cancellationToken);
 
         var status = chatMember.Status;
         bool isSubscriber =

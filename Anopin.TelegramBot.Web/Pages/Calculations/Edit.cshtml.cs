@@ -68,9 +68,7 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
             calculation.AfterMessage = Input.AfterMessage;
             calculation.AlternativeName = Input.AlternativeName;
 
-            var result = await calculationRepository.UpdateAsync(calculation);
-            if (result == null)
-                return BadRequest();
+            await calculationRepository.UpdateAsync(calculation);
         }
 
         restartService.RequestRestart();
@@ -94,7 +92,7 @@ public class EditModel(ICalculationRepository calculationRepository, IRestartSer
         [DisplayName("Значение по умолчанию для нового пользователя")]
         [Required(ErrorMessage = "Поле 'Значение по умолчанию' обязательно для заполнения.")]
         public int QuotaPerUser { get; set; }
-        
+
         [DisplayName("Название расчета при ответе")]
         public string? AlternativeName { get; set; }
 

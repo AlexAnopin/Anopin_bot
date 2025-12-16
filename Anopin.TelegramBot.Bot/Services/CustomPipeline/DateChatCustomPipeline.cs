@@ -6,7 +6,7 @@ using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Anopin.TelegramBot.Matrix.Models;
 using Anopin.TelegramBot.Matrix.Services.Interfaces;
-using Microsoft.Extensions.Primitives;
+using Anopin.TelegramBot.UseCases.Services.Interfaces;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -19,16 +19,17 @@ public class DateChatCustomPipeline(
     IUserRepository userRepository,
     ICalculationRepository calculationRepository,
     ICalculationHistoryRepository calculationHistoryRepository,
+    IUserBalanceService balanceService,
     IMatrixService matrixService
 ) : IChatCustomPipeline
 {
-    public long CalculationId { get; set; }
+    public long CalculationId { get; init; }
 
     public async Task<CustomPipelineResult> ExecutePipeline(Message message, CancellationToken cancellationToken)
     {
         string date = message.Text.OrEmpty();
 
-        var calculation = await calculationRepository.GetAsync(CalculationId);
+        var calculation = await calculationRepository.GetAsync(CalculationId, cancellationToken);
         if (calculation == null)
             return new CustomPipelineResult(true, BotCommands.Calculation);
 
@@ -47,7 +48,7 @@ public class DateChatCustomPipeline(
             Response = null,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,
-        });
+        }, cancellationToken);
 
         try
         {
@@ -74,22 +75,22 @@ public class DateChatCustomPipeline(
 
                 history.UpdatedAt = DateTime.UtcNow;
                 history.Response = responseMessage;
-                await calculationHistoryRepository.UpdateAsync(history);
-                var user = await userRepository.GetAsync(message.Chat.Id);
+                await calculationHistoryRepository.UpdateAsync(history, cancellationToken);
+                var user = await userRepository.GetAsync(message.Chat.Id, cancellationToken);
 
-                if (user != null && user.IsAdmin == false)
+                if (user is {IsAdmin: false})
                 {
-                    await calculationRepository.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
+                    await balanceService.ReduceUserBalance(message.Chat.Id, CalculationId, cancellationToken);
                 }
 
-                await botClient.SendTextMessageAsync(message.Chat, sb.ToString(),
+                await botClient.SendMessage(message.Chat, sb.ToString(),
                     parseMode: ParseMode.Html,
                     cancellationToken: cancellationToken);
             }
             else
             {
                 string textMessage = responseMessage;
-                await botClient.SendTextMessageAsync(message.Chat, textMessage, cancellationToken: cancellationToken);
+                await botClient.SendMessage(message.Chat, textMessage, cancellationToken: cancellationToken);
             }
 
             return new CustomPipelineResult(isExecuted, nextCommand);
@@ -103,7 +104,7 @@ public class DateChatCustomPipeline(
                 .AddNewRow()
                 .AddButton("Посмотреть список услуг", BotCommands.ListServices);
 
-            await botClient.SendTextMessageAsync(message.Chat,
+            await botClient.SendMessage(message.Chat,
                 "Кажется, что-то пошло не так. Давай попробуем позже!",
                 replyMarkup: reply,
                 cancellationToken: cancellationToken);

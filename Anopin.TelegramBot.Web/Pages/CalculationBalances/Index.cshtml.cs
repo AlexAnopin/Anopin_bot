@@ -1,11 +1,15 @@
 ﻿using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
+using Anopin.TelegramBot.UseCases.Services.Interfaces;
 using Anopin.TelegramBot.Web.PageModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Anopin.TelegramBot.Web.Pages.CalculationBalances;
 
-public class IndexModel(IUserRepository userRepository, ICalculationRepository calculationRepository)
+public class IndexModel(
+    IUserRepository userRepository,
+    IUserBalanceService balanceService
+)
     : PaginatedPageModel<UserCalculationBalance>
 {
     public IEnumerable<UserCalculationBalance> UserBalance { get; set; } = Enumerable.Empty<UserCalculationBalance>();
@@ -22,7 +26,7 @@ public class IndexModel(IUserRepository userRepository, ICalculationRepository c
             return NotFound();
 
         DbUser = user;
-        var balances = await calculationRepository.GetBalanceForUser(user.Id);
+        var balances = await balanceService.GetBalanceForUser(user.Id);
         UserBalance = GetPaginatedItems(balances.AsQueryable(), PageNumber);
         return Page();
     }
@@ -30,7 +34,7 @@ public class IndexModel(IUserRepository userRepository, ICalculationRepository c
     public async Task<IActionResult> OnPostResetAsync(long userId, long calculationId)
     {
         // Логика сброса квоты для расчета
-        await calculationRepository.ResetUserBalance(userId, calculationId);
+        await balanceService.ResetUserBalance(userId, calculationId);
 
         // Перезагружаем страницу для отображения обновленных данных
         return RedirectToPage(new {id = userId});

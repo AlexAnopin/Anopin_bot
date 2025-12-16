@@ -12,21 +12,21 @@ public abstract class CallbackCommandBase(ITelegramBotClient botClient) : Comman
         if (callback.Message is not { } message)
             return;
 
-        // TODO костыль, чтобы передать callback data
-        message.AuthorSignature = callback.Data;
+        // костыль, чтобы передать callback data
+        // message.AuthorSignature = callback.Data;
 
         var textMessage = await GetMessageText(message, cancellationToken);
         var reply = await GetReplyMarkup(message, cancellationToken);
         if (reply is InlineKeyboardMarkup inlineKeyboard)
         {
-            await Bot.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, parseMode: ParseMode,
+            await Bot.EditMessageText(message.Chat, message.MessageId, textMessage, parseMode: ParseMode,
                 replyMarkup: inlineKeyboard,
                 cancellationToken: cancellationToken);
         }
         else
         {
-            await Bot.DeleteMessageAsync(message.Chat, message.MessageId, cancellationToken: cancellationToken);
-            await Bot.SendTextMessageAsync(message.Chat, textMessage, parseMode: ParseMode, replyMarkup: reply,
+            await Bot.DeleteMessage(message.Chat, message.MessageId, cancellationToken: cancellationToken);
+            await Bot.SendMessage(message.Chat, textMessage, parseMode: ParseMode, replyMarkup: reply,
                 cancellationToken: cancellationToken);
         }
     }

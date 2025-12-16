@@ -18,9 +18,9 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     
     public DbSet<Notification> Notifications { get; set; }
     
-    public DbSet<CustomElement> CustomElements { get; set; }
+    public DbSet<NotificationContent> NotificationContents { get; set; }
     
-    public DbSet<NotificationCustomElement> NotificationCustomElements { get; set; }
+    public DbSet<NotificationElement> NotificationElements { get; set; }
     
     public DbSet<UserNotification> UserNotifications { get; set; }
 

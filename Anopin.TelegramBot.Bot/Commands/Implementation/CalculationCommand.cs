@@ -7,6 +7,7 @@ using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Anopin.TelegramBot.Matrix.Services.Interfaces;
+using Anopin.TelegramBot.UseCases.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -23,6 +24,8 @@ public class CalculationCommand(
     ILogger<ICallbackCommand> logger,
     IChatListenerFactory chatListenerFactory,
     IMatrixService matrixService,
+    IUserBalanceService balanceService,
+    IUserService userService,
     IMarkdownEscape escapeService) : ICallbackCommand
 {
     // Can not execute as message (not enough data)
@@ -50,7 +53,7 @@ public class CalculationCommand(
         var userId = message.Chat.Id;
         var calculationId = long.Parse(match.Groups[1].Value);
 
-        var userBalance = await calculationRepository.GetBalanceForUserAndCalculation(
+        var userBalance = await balanceService.GetBalanceForUserAndCalculation(
             userId, calculationId, cancellationToken);
 
         if (userBalance.Quota == 0)
@@ -61,7 +64,7 @@ public class CalculationCommand(
                 .AddNewRow()
                 .AddButton("Перейти к услугам", BotCommands.ListServices);
 
-            await telegramBot.EditMessageTextAsync(message.Chat,
+            await telegramBot.EditMessageText(message.Chat,
                 message.MessageId,
                 escapeService.EscapeMarkdown(text),
                 ParseMode.MarkdownV2,
@@ -77,12 +80,13 @@ public class CalculationCommand(
             var reply = new InlineKeyboardMarkup()
                 .AddButton("Назад", BotCommands.Calculation);
 
+
             long chatId = message.Chat.Id;
             chatListenerFactory.SetListener(chatId, GetDateChatListener(calculationId));
 
             if (message.Type == MessageType.Text)
             {
-                await telegramBot.EditMessageTextAsync(message.Chat,
+                await telegramBot.EditMessageText(message.Chat,
                     message.MessageId,
                     escapeService.EscapeMarkdown(text),
                     ParseMode.MarkdownV2,
@@ -91,8 +95,8 @@ public class CalculationCommand(
             }
             else
             {
-                await telegramBot.DeleteMessageAsync(message.Chat, message.MessageId, cancellationToken);
-                await telegramBot.SendTextMessageAsync(message.Chat, escapeService.EscapeMarkdown(text),
+                await telegramBot.DeleteMessage(message.Chat, message.MessageId, cancellationToken);
+                await telegramBot.SendMessage(message.Chat, escapeService.EscapeMarkdown(text),
                     parseMode: ParseMode.MarkdownV2, replyMarkup: reply, cancellationToken: cancellationToken);
             }
         }
@@ -113,15 +117,15 @@ public class CalculationCommand(
         IList<UserCalculationBalance> calculations;
         try
         {
-            var dbUser = await userRepository.GetOrCreateUserFromTgUser(user);
-            calculations = await calculationRepository.GetBalanceForUser(dbUser.Id, cancellationToken);
+            var dbUser = await userService.GetOrCreateUserFromTgUser(user, cancellationToken);
+            calculations = await balanceService.GetBalanceForUser(dbUser.Id, cancellationToken);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error when get or create user");
             logger.LogError("USER CHAT ID: {id}, login `{login}`", updateMessageChat.Id, updateMessageChat.Username);
 
-            var findUser = await userRepository.GetAsync(updateMessageChat.Id);
+            var findUser = await userRepository.GetAsync(updateMessageChat.Id, cancellationToken);
             if (findUser != null)
                 logger.LogError("USER FOUNDED: {user} {login}", findUser.Id, findUser.Username);
             else
@@ -143,7 +147,7 @@ public class CalculationCommand(
 
         if (tryEdit && message.Type == MessageType.Text)
         {
-            await telegramBot.EditMessageTextAsync(message.Chat,
+            await telegramBot.EditMessageText(message.Chat,
                 message.MessageId,
                 escapeService.EscapeMarkdown(text),
                 ParseMode.MarkdownV2,
@@ -152,14 +156,14 @@ public class CalculationCommand(
         }
         else
         {
-            await telegramBot.SendTextMessageAsync(message.Chat, text, replyMarkup: keyboardMarkup,
+            await telegramBot.SendMessage(message.Chat, text, replyMarkup: keyboardMarkup,
                 cancellationToken: cancellationToken);
         }
     }
 
 
     private DateChatCustomPipeline GetDateChatListener(long calculation) =>
-        new(telegramBot, userRepository, calculationRepository, calculationHistoryRepository, matrixService)
+        new(telegramBot, userRepository, calculationRepository, calculationHistoryRepository, balanceService, matrixService)
         {
             CalculationId = calculation
         };

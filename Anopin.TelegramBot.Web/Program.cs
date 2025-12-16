@@ -1,6 +1,7 @@
 using Anopin.TelegramBot.Bot.RegistrationUtilities;
 using Anopin.TelegramBot.Database;
 using Anopin.TelegramBot.Matrix;
+using Anopin.TelegramBot.UseCases;
 using Anopin.TelegramBot.Web.Utilities;
 using Serilog;
 
@@ -25,6 +26,8 @@ builder.Services.AddTelegramBot(builder.Configuration);
 
 // Matrix backend
 builder.Services.AddMatrixServices();
+
+builder.Services.AddUseCases();
 
 // Add logging
 builder.Services.AddSerilog(builder.Configuration);

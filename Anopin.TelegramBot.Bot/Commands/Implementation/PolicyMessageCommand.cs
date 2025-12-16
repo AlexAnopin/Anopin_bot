@@ -19,9 +19,9 @@ public class PolicyMessageCommand(ITelegramBotClient bot) : CommandBase(bot)
         return Task.FromResult(text);
     }
 
-    protected override Task<IReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
     {
-        return Task.FromResult<IReplyMarkup>(new InlineKeyboardMarkup(
+        return new ValueTask<ReplyMarkup>(new InlineKeyboardMarkup(
             InlineKeyboardButton.WithUrl("Открыть в браузере", UrlLink)));
     }
 }

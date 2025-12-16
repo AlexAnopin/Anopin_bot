@@ -51,11 +51,11 @@ public class AnalysisCommand(
             .AddButton("Назад", BotCommands.ListServices);
 
 
-        await botClient.EditMessageTextAsync(message.Chat, message.MessageId, textMessage, ParseMode.Html,
+        await botClient.EditMessageText(message.Chat, message.MessageId, textMessage, ParseMode.Html,
             replyMarkup: reply,
             cancellationToken: cancellationToken);
     }
 
-    // Can not execute as message (not enough data)
+    // Эту команду нельзя запустить через сообщение, только через кнопки (так как передается ID услуги).
     public Task ExecuteFromMessage(Message message, CancellationToken cancellationToken) => Task.CompletedTask;
 }

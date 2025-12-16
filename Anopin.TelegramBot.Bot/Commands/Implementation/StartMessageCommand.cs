@@ -26,9 +26,9 @@ public class StartMessageCommand(
             var fileInfo = InputFile.FromStream(fileStream, "start-picture");
 
             string textMessage = await GetMessageText(message, cancellationToken);
-            IReplyMarkup reply = await GetReplyMarkup(message, cancellationToken);
+            ReplyMarkup reply = await GetReplyMarkup(message, cancellationToken);
 
-            await Bot.SendPhotoAsync(message.Chat, fileInfo, caption: textMessage, parseMode: ParseMode.Html,
+            await Bot.SendPhoto(message.Chat, fileInfo, caption: textMessage, parseMode: ParseMode.Html,
                 replyMarkup: reply,
                 cancellationToken: cancellationToken);
         }
@@ -44,7 +44,7 @@ public class StartMessageCommand(
 
         if (data != null)
         {
-            var user = await Bot.GetChatAsync(data.Chat, cancellationToken: cancellationToken);
+            var user = await Bot.GetChat(data.Chat, cancellationToken: cancellationToken);
             userName = user.FirstName ?? user.Username ?? string.Empty;
             chatListenerFactory.ClearListener(data.Chat.Id);
         }
@@ -63,7 +63,7 @@ public class StartMessageCommand(
         return textMessage;
     }
 
-    protected override Task<IReplyMarkup> GetReplyMarkup(Message message,
+    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message,
         CancellationToken cancellationToken)
     {
         var keyboardReply = new ReplyKeyboardMarkup();
@@ -75,6 +75,6 @@ public class StartMessageCommand(
 
         keyboardReply.ResizeKeyboard = true;
         keyboardReply.IsPersistent = true;
-        return Task.FromResult<IReplyMarkup>(keyboardReply);
+        return new ValueTask<ReplyMarkup>(keyboardReply);
     }
 }

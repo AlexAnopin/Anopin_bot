@@ -60,9 +60,7 @@ public class EditModel(IAnalysisRepository analysisRepository, IRestartService r
             analysis.FullText = Input.FullText ?? analysis.FullText;
             analysis.Link = Input.Link ?? analysis.Link;
 
-            var result = await analysisRepository.UpdateAsync(analysis);
-            if (result == null)
-                return BadRequest();
+            await analysisRepository.UpdateAsync(analysis);
         }
 
         restartService.RequestRestart();

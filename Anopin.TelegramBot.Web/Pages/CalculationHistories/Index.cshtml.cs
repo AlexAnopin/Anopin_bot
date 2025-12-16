@@ -1,5 +1,6 @@
 ﻿using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
+using Anopin.TelegramBot.UseCases.Services.Interfaces;
 using Anopin.TelegramBot.Web.PageModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,12 +8,11 @@ namespace Anopin.TelegramBot.Web.Pages.CalculationHistories;
 
 public class IndexModel(
     IUserRepository userRepository,
-    ICalculationRepository calculationRepository,
-    ICalculationHistoryRepository historyRepository) : PaginatedPageModel<CalculationHistory>
+    IUserHistoryService historyService
+) : PaginatedPageModel<CalculationHistory>
 {
     public IEnumerable<CalculationHistory> Histories { get; set; } = Enumerable.Empty<CalculationHistory>();
     public DbUser DbUser { get; set; } = default!;
-
 
     public async Task<IActionResult> OnGetAsync(long? id)
     {
@@ -25,10 +25,7 @@ public class IndexModel(
             return NotFound();
 
         DbUser = user;
-
-        // TODO я не знаю почему, но без этой строки EF Core не загружает историю :)
-        await calculationRepository.GetBalanceForUser(user.Id);
-        var allHistories = await historyRepository.GetUserHistory(user.Id);
+        var allHistories = await historyService.GetUserHistory(user.Id);
         Histories = GetPaginatedItems(allHistories.AsQueryable(), PageNumber);
         return Page();
     }

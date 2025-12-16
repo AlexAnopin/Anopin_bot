@@ -10,6 +10,7 @@ COPY ["Anopin.TelegramBot.Web/Anopin.TelegramBot.Web.csproj", "Anopin.TelegramBo
 COPY ["Anopin.TelegramBot.Database/Anopin.TelegramBot.Database.csproj", "Anopin.TelegramBot.Database/"]
 COPY ["Anopin.TelegramBot.Bot/Anopin.TelegramBot.Bot.csproj", "Anopin.TelegramBot.Bot/"]
 COPY ["Anopin.TelegramBot.Matrix/Anopin.TelegramBot.Matrix.csproj", "Anopin.TelegramBot.Matrix/"]
+COPY ["Anopin.TelegramBot.Matrix/Anopin.TelegramBot.UseCases.csproj", "Anopin.TelegramBot.UseCases/"]
 RUN dotnet restore "Anopin.TelegramBot.Web/Anopin.TelegramBot.Web.csproj"
 COPY . .
 WORKDIR "/src/Anopin.TelegramBot.Web"

@@ -9,10 +9,11 @@
     <ItemGroup>
         <ProjectReference Include="..\Anopin.TelegramBot.Database\Anopin.TelegramBot.Database.csproj"/>
         <ProjectReference Include="..\Anopin.TelegramBot.Matrix\Anopin.TelegramBot.Matrix.csproj" />
+        <ProjectReference Include="..\Anopin.TelegramBot.UseCases\Anopin.TelegramBot.UseCases.csproj" />
     </ItemGroup>
     
     <ItemGroup>
-        <PackageReference Include="Telegram.Bot" Version="21.11.0"/>
+        <PackageReference Include="Telegram.Bot" Version="22.7.6" />
     </ItemGroup>
     
     <ItemGroup>

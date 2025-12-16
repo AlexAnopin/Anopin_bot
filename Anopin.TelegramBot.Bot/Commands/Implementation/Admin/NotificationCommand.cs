@@ -31,7 +31,7 @@ public class NotificationCommand(
 
         if (isExecuted)
         {
-            await botClient.SendTextMessageAsync(message.Chat, "Уже идет рассылка.",
+            await botClient.SendMessage(message.Chat, "Уже идет рассылка.",
                 cancellationToken: cancellationToken);
             return;
         }
@@ -55,7 +55,7 @@ public class NotificationCommand(
         var completed = tasks.Count(x => x.IsCompletedSuccessfully);
         var faulted = tasks.Count(x => x.IsFaulted);
         var count = tasks.Count;
-        await botClient.SendTextMessageAsync(message.Chat,
+        await botClient.SendMessage(message.Chat,
             $"Отправлено {count} сообщений, из них успешно: {completed}, неудачно: {faulted} ",
             cancellationToken: cancellationToken);
     }
@@ -67,7 +67,7 @@ public class NotificationCommand(
 
         try
         {
-            await botClient.SendTextMessageAsync(userId, message);
+            await botClient.SendMessage(userId, message);
             await Task.Delay(33);
         }
         catch (ApiRequestException ex) when (ex.ErrorCode == 429)
@@ -77,7 +77,7 @@ public class NotificationCommand(
 
             try
             {
-                await botClient.SendTextMessageAsync(userId, message);
+                await botClient.SendMessage(userId, message);
             }
             catch (Exception e)
             {

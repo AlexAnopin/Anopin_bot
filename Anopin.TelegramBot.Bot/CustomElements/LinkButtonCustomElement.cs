@@ -6,7 +6,7 @@ namespace Anopin.TelegramBot.Bot.CustomElements;
 
 public class LinkButtonCustomElement : ICustomElementCreator
 {
-    public void AddElements(InlineKeyboardMarkup markup, NotificationCustomElement customElement)
+    public void AddElements(InlineKeyboardMarkup markup, NotificationElement customElement)
     {
         var content = customElement.Value;
         var splitIndex = content.IndexOf(' ', StringComparison.Ordinal);

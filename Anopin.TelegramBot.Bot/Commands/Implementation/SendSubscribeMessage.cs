@@ -14,11 +14,11 @@ public class SendSubscribeMessage(ITelegramBotClient botClient) : CallbackComman
         return Task.FromResult(textMessage);
     }
 
-    protected override Task<IReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
     {
         var reply = new InlineKeyboardMarkup()
             .AddButton(InlineKeyboardButton.WithUrl("Перейти", "https://t.me/anopina_ms/96"));
 
-        return Task.FromResult<IReplyMarkup> (reply);
+        return new ValueTask<ReplyMarkup>(reply);
     }
 }

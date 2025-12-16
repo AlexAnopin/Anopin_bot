@@ -4,9 +4,9 @@ namespace Anopin.TelegramBot.Bot.Services.Interfaces;
 
 public interface IBotInfoHolder
 {
-    User? BotUser { get; set; }
+    User? BotUser { get; }
 
-    ChatFullInfo? ChannelInfo { get; set; }
-    
-    InputFile? InputFile { get; set; }
+    ChatFullInfo? ChannelInfo { get; }
+
+    string GroupName { get; }
 }

@@ -24,9 +24,9 @@ public class OpenAdminPanelCommand(
             "<b>Status: </b> \u2705 Active.";
 
         var reply = new InlineKeyboardMarkup().AddButton(
-            InlineKeyboardButton.WithUrl("Админ-панель", "10.253.0.1:5000"));
+            InlineKeyboardButton.WithUrl("Админ-панель", "http://backend-service.api:5000/"));
 
-        await botClient.SendTextMessageAsync(message.Chat, content, parseMode: ParseMode.Html, replyMarkup: reply,
+        await botClient.SendMessage(message.Chat, content, parseMode: ParseMode.Html, replyMarkup: reply,
             cancellationToken: cancellationToken);
     }
 }

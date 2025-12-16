@@ -5,5 +5,5 @@ namespace Anopin.TelegramBot.Bot.CustomElements.Interfaces;
 
 public interface ICustomElementCreator
 {
-    void AddElements(InlineKeyboardMarkup markup, NotificationCustomElement customElement);
+    void AddElements(InlineKeyboardMarkup markup, NotificationElement customElement);
 }

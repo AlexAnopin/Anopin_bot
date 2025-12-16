@@ -40,10 +40,10 @@ public class CustomElementForm
     public long CustomElementId { get; set; }
 
     [Required(ErrorMessage = "Текст для кнопки обязательное поле.")]
-    public string KeyText { get; set; }
+    public required string KeyText { get; set; }
 
     [Required(ErrorMessage = "Значение для кнопки обязательное поле.")]
-    public string ValueText { get; set; }
+    public required string ValueText { get; set; }
 
     public string? ValueDescription { get; set; }
     public bool Removed { get; set; }

@@ -7,6 +7,7 @@ using Anopin.TelegramBot.Bot.Services;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Polling;
 
@@ -17,12 +18,19 @@ public static class TelegramExtensions
     public static IServiceCollection AddTelegramBot(this IServiceCollection serviceCollection,
         IConfiguration configurationManager)
     {
-        var token = configurationManager["Credentials"];
-        if (string.IsNullOrEmpty(token))
-            throw new NullReferenceException("Credentials is empty is application.json");
+        serviceCollection.Configure<BotOptions>(configurationManager.GetSection(BotOptions.Section));
 
-        serviceCollection.AddSingleton<ITelegramBotClient, TelegramBotClient>(_ => new TelegramBotClient(token));
         serviceCollection.AddSingleton<IRestartService, RestartService>();
+        serviceCollection.AddSingleton<ITelegramBotClient, TelegramBotClient>(ctx =>
+        {
+            var options = ctx.GetRequiredService<IOptions<BotOptions>>().Value;
+            if (string.IsNullOrEmpty(options.Credentials))
+                throw new NullReferenceException("Credentials is empty is application.json");
+
+            return new TelegramBotClient(options.Credentials);
+        });
+
+
         serviceCollection.AddScoped<IButtonUrlFactory, ButtonUrlFactory>();
 
         serviceCollection
@@ -35,7 +43,7 @@ public static class TelegramExtensions
 
     private static IServiceCollection AddCustomNotifications(this IServiceCollection serviceCollection)
     {
-        serviceCollection.AddScoped<IBotNotification, BotNotification>();
+        // TODO serviceCollection.AddScoped<IBotNotification, BotNotification>();
         serviceCollection.AddScoped<INotificationFactory, NotificationFactory>();
 
         serviceCollection.AddScoped<LinkButtonCustomElement>();
@@ -65,8 +73,10 @@ public static class TelegramExtensions
 
     private static IServiceCollection AddBotPipeline(this IServiceCollection serviceCollection)
     {
+        serviceCollection.AddSingleton<IBotInfoSetter, BotInfo>();
+        serviceCollection.AddSingleton<IBotInfoHolder>(sp => sp.GetRequiredService<IBotInfoSetter>());
+        
         serviceCollection.AddScoped<IChatListenerFactory, ChatListenerFactory>();
-        serviceCollection.AddScoped<IBotInfoHolder, BotInfo>();
         serviceCollection.AddScoped<IUpdateParser, UpdateParser>();
         serviceCollection.AddScoped<IMarkdownEscape, MarkdownEscape>();
         serviceCollection.AddScoped<IUpdateHandler, Receiver>();

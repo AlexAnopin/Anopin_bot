@@ -206,43 +206,6 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                     b.ToTable("calculation_history");
                 });
 
-            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.CustomElement", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("key");
-
-                    b.Property<string>("KeyName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("key_name");
-
-                    b.Property<string>("ValueDescription")
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)")
-                        .HasColumnName("value_description");
-
-                    b.Property<string>("ValueName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("value_name");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("custom_elements");
-                });
-
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.DbUser", b =>
                 {
                     b.Property<long>("Id")
@@ -283,12 +246,6 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasMaxLength(3000)
-                        .HasColumnType("character varying(3000)")
-                        .HasColumnName("content");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -298,6 +255,10 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("name");
+
+                    b.Property<int>("NotificationType")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -312,7 +273,7 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                     b.ToTable("notifications");
                 });
 
-            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationCustomElement", b =>
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationContent", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -321,9 +282,32 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<long>("CustomElementId")
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(25000)
+                        .HasColumnType("character varying(25000)")
+                        .HasColumnName("content_data");
+
+                    b.Property<long>("NotificationId")
                         .HasColumnType("bigint")
-                        .HasColumnName("custom_element_id");
+                        .HasColumnName("notification_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NotificationId")
+                        .IsUnique();
+
+                    b.ToTable("notification_contents");
+                });
+
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationElement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<long>("NotificationId")
                         .HasColumnType("bigint")
@@ -337,11 +321,9 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomElementId");
-
                     b.HasIndex("NotificationId");
 
-                    b.ToTable("notification_custom_elements");
+                    b.ToTable("notification_elements");
                 });
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.UserCalculationBalance", b =>
@@ -427,21 +409,24 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationCustomElement", b =>
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationContent", b =>
                 {
-                    b.HasOne("Anopin.TelegramBot.Database.Models.CustomElement", "CustomElement")
-                        .WithMany()
-                        .HasForeignKey("CustomElementId")
+                    b.HasOne("Anopin.TelegramBot.Database.Models.Notification", "Notification")
+                        .WithOne("Content")
+                        .HasForeignKey("Anopin.TelegramBot.Database.Models.NotificationContent", "NotificationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Notification");
+                });
+
+            modelBuilder.Entity("Anopin.TelegramBot.Database.Models.NotificationElement", b =>
+                {
                     b.HasOne("Anopin.TelegramBot.Database.Models.Notification", "Notification")
                         .WithMany("Elements")
                         .HasForeignKey("NotificationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("CustomElement");
 
                     b.Navigation("Notification");
                 });
@@ -486,6 +471,9 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
 
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.Notification", b =>
                 {
+                    b.Navigation("Content")
+                        .IsRequired();
+
                     b.Navigation("Elements");
 
                     b.Navigation("Users");

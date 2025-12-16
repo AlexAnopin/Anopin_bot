@@ -14,13 +14,13 @@ public class CheckSubscribeMessage(ITelegramBotClient botClient) : CallbackComma
         return Task.FromResult(textMessage);
     }
 
-    protected override Task<IReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
     {
         var reply = new InlineKeyboardMarkup()
             .AddButton(InlineKeyboardButton.WithUrl("Подписаться", "https://t.me/anopina_ms"))
             .AddNewRow()
             .AddButton("Проверить подписку", BotCommands.Start);
-        
-        return Task.FromResult<IReplyMarkup>(reply);
+
+        return new ValueTask<ReplyMarkup>(reply);
     }
 }
