@@ -3,6 +3,8 @@ using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Models;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Services.Backgrounds;
@@ -28,13 +30,14 @@ public sealed class SendNotificationCommand(
 
     public async Task HandleAsync(SendNotificationPayload command, CancellationToken cancellationToken)
     {
-        var notification = await notificationRepository.GetAsync(command.NotificationId);
+        var notification = await notificationRepository.GetAsync(command.NotificationId, cancellationToken);
         if (notification == null)
             return;
 
+        var content = notification.Content;
         var elements = notification.Elements;
         var users = notification.Users;
+
         
     }
-    
 }

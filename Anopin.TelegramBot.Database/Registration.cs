@@ -1,6 +1,7 @@
 ﻿using Anopin.TelegramBot.Database.Context;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.Database.Repositories;
+using Anopin.TelegramBot.Database.Transactions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,10 +22,12 @@ public static class Registration
         serviceCollection.AddScoped<ICalculationRepository, CalculationRepository>();
         serviceCollection.AddScoped<IAnalysisRepository, AnalysisRepository>();
         serviceCollection.AddScoped<ICalculationHistoryRepository, CalculationHistoryRepository>();
+        serviceCollection.AddScoped<ICalculationBalanceRepository, CalculationBalanceRepository>();
         serviceCollection.AddScoped<INotificationRepository, NotificationRepository>();
         serviceCollection.AddScoped<INotificationContentRepository, NotificationContentRepository>();
         serviceCollection.AddScoped<INotificationElementRepository, NotificationElementRepository>();
         serviceCollection.AddScoped<IUserNotificationRepository, UserNotificationRepository>();
+        serviceCollection.AddScoped<ITransactionRepository, TransactionRepository>();
 
         return serviceCollection;
     }

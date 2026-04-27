@@ -21,8 +21,8 @@ public class CommandFactory(IServiceProvider serviceProvider) : ICommandFactory
         [BotCommands.SuccessSubscribe] = typeof(SendSubscribeMessage),
         [BotCommands.Policy] = typeof(PolicyMessageCommand),
         [BotCommands.AdminPanel] = typeof(OpenAdminPanelCommand),
-        ["/send"] = typeof(NotificationCommand),
-        ["/clear"] = typeof(ClearCalculationCommand),
+        // ["/send"] = typeof(NotificationCommand),
+        // ["/clear"] = typeof(ClearCalculationCommand),
     };
 
     private readonly Dictionary<string, string> _defaultCommands = new()

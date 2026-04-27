@@ -9,15 +9,15 @@ namespace Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 
 public class OpenAdminPanelCommand(
     ITelegramBotClient botClient,
-    IUserRepository userRepository) : IMessageCommand
+    IUserRepository userRepository
+) : IMessageCommand
 {
     public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
     {
         long chatId = message.Chat.Id;
-        var user = await userRepository.GetAsync(chatId);
+        var user = await userRepository.GetAsync(chatId, cancellationToken);
         if (user == null || user.IsAdmin == false)
             return;
-
 
         var content =
             "Перед тем, как перейти по ссылке убедить, что <i>WireGuard</i> включён и установлено соединение:\n" +

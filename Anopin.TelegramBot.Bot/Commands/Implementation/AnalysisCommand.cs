@@ -31,24 +31,30 @@ public class AnalysisCommand(
             return;
 
         var analysisId = int.Parse(match.Groups[0].Value);
-        var analysis = await analysisRepository.GetAsync(analysisId);
+        var analysis = await analysisRepository.GetAsync(analysisId, cancellationToken);
         if (analysis == null)
             return;
 
         var textMessage = analysis.FullText;
-        var prefilledSb = new StringBuilder();
-        prefilledSb.AppendLine("Здравствуйте!")
-            .Append("Пишу вам из Бота ЭНА, я хочу заказать разбор **")
-            .Append(analysis.Name)
-            .Append("**");
+        var reply = new InlineKeyboardMarkup();
 
-        var keyboardButton = urlFactory.GenerateLinkWithPrefilledText("Для заказа нажми сюда", analysis.Link.OrEmpty(),
-            prefilledSb.ToString());
+        if (!string.IsNullOrEmpty(analysis.Link))
+        {
+            var prefilledSb = new StringBuilder();
+            prefilledSb.AppendLine("Здравствуйте!")
+                .Append("Пишу вам из Бота ЭНА, я хочу заказать разбор **")
+                .Append(analysis.Name)
+                .Append("**");
 
-        var reply = new InlineKeyboardMarkup()
-            .AddButton(keyboardButton)
-            .AddNewRow()
-            .AddButton("Назад", BotCommands.ListServices);
+            var keyboardButton =
+                urlFactory.GenerateLinkWithPrefilledText("Для заказа нажми сюда", analysis.Link,
+                    prefilledSb.ToString());
+
+            reply.AddButton(keyboardButton).AddNewRow();
+        }
+
+
+        reply.AddButton("Назад", BotCommands.ListServices);
 
 
         await botClient.EditMessageText(message.Chat, message.MessageId, textMessage, ParseMode.Html,
