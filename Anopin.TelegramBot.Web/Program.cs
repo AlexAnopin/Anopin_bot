@@ -24,6 +24,8 @@ builder.Services.RegisterDatabaseForIdentity(builder.Configuration);
 // Telegram.Bot
 builder.Services.AddTelegramBot(builder.Configuration);
 
+builder.Services.AddMaxBot(builder.Configuration);
+
 // Matrix backend
 builder.Services.AddMatrixServices();
 

@@ -1,55 +1,52 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Anopin.TelegramBot.Database.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Anopin.TelegramBot.Database.Models;
 
 /// <summary>
-/// Сущность "Пользователь".
-/// Создаётся пользователь из телеграма.
+/// Сущность "Пользователь" (идентификация в конкретном мессенджере).
 /// </summary>
 [Table("user")]
+[Index(nameof(MessengerPlatform), nameof(MessengerChatId), IsUnique = true)]
 public class DbUser : IEntry
 {
     /// <summary>
-    /// ID пользователя.
-    /// Совпадает с ID чатом.
+    /// Внутренний суррогатный ключ (общий для FK в истории и балансах).
     /// </summary>
     [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    [Required]
-    [Column("chat_id")]
+    [Column("id")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public long Id { get; set; }
 
     /// <summary>
-    /// Никнейм пользователя в телеграме.
-    /// Обычно, это всё, что после '@'
+    /// Платформа мессенджера.
+    /// </summary>
+    [Column("messenger_platform")]
+    public MessengerPlatform MessengerPlatform { get; set; }
+
+    /// <summary>
+    /// Идентификатор чата/пользователя в API мессенджера (Telegram chat id, MAX user_id и т.д.).
+    /// </summary>
+    [Column("messenger_chat_id")]
+    public long MessengerChatId { get; set; }
+
+    /// <summary>
+    /// Никнейм в мессенджере.
     /// </summary>
     [Column("username")]
     public string? Username { get; set; }
 
-    /// <summary>
-    /// Имя пользователя из телеграма
-    /// </summary>
     [Column("firstname")]
     public string? Firstname { get; set; }
 
-    /// <summary>
-    /// Фамилия пользователя из телеграма
-    /// </summary>
     [Column("lastname")]
     public string? Lastname { get; set; }
 
-    /// <summary>
-    /// Является ли пользователь администратором
-    /// (открываются ли для него новые команды)
-    /// </summary>
     [Column("is_admin")]
     public bool IsAdmin { get; set; }
 
-    /// <summary>
-    /// Последнее сообщение от пользователя.
-    /// </summary>
     [Column("last_message")]
     public DateTime? LastMessage { get; set; }
 }

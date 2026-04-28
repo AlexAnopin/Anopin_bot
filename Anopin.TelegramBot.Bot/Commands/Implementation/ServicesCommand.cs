@@ -1,32 +1,30 @@
-﻿using System.Web;
-using Anopin.TelegramBot.Bot.Commands.Base;
+﻿using Anopin.TelegramBot.Bot.Commands.Base;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Utilities;
 using Anopin.TelegramBot.Database.Interfaces;
-using Telegram.Bot;
-using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 
-public class ServicesCommand(ITelegramBotClient botClient, IAnalysisRepository analysisRepository)
-    : CallbackCommandBase(botClient)
+public class ServicesCommand(IAnalysisRepository analysisRepository) : CallbackCommandBase
 {
-    protected override Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
+    protected override Task<string> GetMessageText(MessengerInboundMessage? data, CancellationToken cancellationToken)
     {
         const string textMessage = "Популярные предложения, которые помогут тебе разобраться в себе:";
         return Task.FromResult(textMessage);
     }
 
-    protected override async ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override async ValueTask<BotKeyboard?> GetReplyMarkup(MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
         var analyses = await analysisRepository.GetAsync();
-        var replyKeyboard = analyses.CreateMarkup(func: a =>
-                InlineKeyboardButton.WithCallbackData(a.Name, $"{BotCommands.Analysis}:{a.Id}"));
+        var replyKeyboard = BotKeyboard.CreateMarkup(analyses, a =>
+            new BotCallbackButton(a.Name, $"{BotCommands.Analysis}:{a.Id}"));
 
-        replyKeyboard.AddNewRow()
-            .AddButton(InlineKeyboardButton.WithUrl("ОБУЧЕНИЕ", @"https://taplink.cc/anopina/p/e8a1eb"))
-            .AddNewRow()
-            .AddButton(InlineKeyboardButton.WithSwitchInlineQuery("Поделиться ботом", "Бот нумеролога Анопиной Юлии"));
+        replyKeyboard.NewRow()
+            .Add(new BotUrlButton("ОБУЧЕНИЕ", @"https://taplink.cc/anopina/p/e8a1eb"))
+            .NewRow()
+            .Add(new BotSwitchInlineQueryButton("Поделиться ботом", "Бот нумеролога Анопиной Юлии"));
 
         return replyKeyboard;
     }

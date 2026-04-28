@@ -1,32 +1,28 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Database.Interfaces;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
-using Telegram.Bot.Types.ReplyMarkups;
+using Anopin.TelegramBot.Database.Models;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 
-public class OpenAdminPanelCommand(
-    ITelegramBotClient botClient,
-    IUserRepository userRepository
-) : IMessageCommand
+public class OpenAdminPanelCommand(IUserRepository userRepository) : IMessageCommand
 {
-    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
+    public async Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
-        long chatId = message.Chat.Id;
-        var user = await userRepository.GetAsync(chatId, cancellationToken);
-        if (user == null || user.IsAdmin == false)
+        var user = await userRepository.GetByMessengerAsync(message.Platform, message.MessengerChatId,
+            cancellationToken);
+        if (user is not { IsAdmin: true })
             return;
 
         var content =
             "Перед тем, как перейти по ссылке убедить, что <i>WireGuard</i> включён и установлено соединение:\n" +
             "<b>Status: </b> \u2705 Active.";
 
-        var reply = new InlineKeyboardMarkup().AddButton(
-            InlineKeyboardButton.WithUrl("Админ-панель", "http://backend-service.api:5000/"));
+        var kb = new BotKeyboard()
+            .Add(new BotUrlButton("Админ-панель", "http://backend-service.api:5000/"));
 
-        await botClient.SendMessage(message.Chat, content, parseMode: ParseMode.Html, replyMarkup: reply,
-            cancellationToken: cancellationToken);
+        await ctx.Transport.SendMessageAsync(message.MessengerChatId, content, kb, BotParseMode.Html,
+            cancellationToken);
     }
 }

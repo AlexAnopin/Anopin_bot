@@ -1,26 +1,25 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Base;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Utilities;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 
-public class CheckSubscribeMessage(ITelegramBotClient botClient) : CallbackCommandBase(botClient)
+public class CheckSubscribeMessage : CallbackCommandBase
 {
-    protected override Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
+    protected override Task<string> GetMessageText(MessengerInboundMessage? data, CancellationToken cancellationToken)
     {
         const string textMessage = "Привет! давай для начала проверим твою подписку на мой канал";
         return Task.FromResult(textMessage);
     }
 
-    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken)
+    protected override ValueTask<BotKeyboard?> GetReplyMarkup(MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
-        var reply = new InlineKeyboardMarkup()
-            .AddButton(InlineKeyboardButton.WithUrl("Подписаться", "https://t.me/anopina_ms"))
-            .AddNewRow()
-            .AddButton("Проверить подписку", BotCommands.Start);
+        var kb = new BotKeyboard()
+            .Add(new BotUrlButton("Подписаться", "https://t.me/anopina_ms"))
+            .NewRow()
+            .Add(new BotCallbackButton("Проверить подписку", BotCommands.Start));
 
-        return new ValueTask<ReplyMarkup>(reply);
+        return new ValueTask<BotKeyboard?>(kb);
     }
 }

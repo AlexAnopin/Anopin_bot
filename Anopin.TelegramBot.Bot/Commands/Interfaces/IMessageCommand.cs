@@ -1,8 +1,9 @@
-﻿using Telegram.Bot.Types;
+﻿using Anopin.TelegramBot.Bot.Messaging;
 
 namespace Anopin.TelegramBot.Bot.Commands.Interfaces;
 
 public interface IMessageCommand
 {
-    Task ExecuteFromMessage(Message message, CancellationToken cancellationToken);
+    Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken);
 }

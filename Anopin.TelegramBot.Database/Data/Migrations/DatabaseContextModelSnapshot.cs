@@ -209,8 +209,11 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
             modelBuilder.Entity("Anopin.TelegramBot.Database.Models.DbUser", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasColumnName("chat_id");
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Firstname")
                         .HasColumnType("text")
@@ -228,11 +231,22 @@ namespace Anopin.TelegramBot.Database.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("lastname");
 
+                    b.Property<long>("MessengerChatId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("messenger_chat_id");
+
+                    b.Property<int>("MessengerPlatform")
+                        .HasColumnType("integer")
+                        .HasColumnName("messenger_platform");
+
                     b.Property<string>("Username")
                         .HasColumnType("text")
                         .HasColumnName("username");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MessengerPlatform", "MessengerChatId")
+                        .IsUnique();
 
                     b.ToTable("user");
                 });

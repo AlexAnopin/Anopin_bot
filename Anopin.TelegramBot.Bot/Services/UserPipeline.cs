@@ -1,117 +1,122 @@
 ﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Bot.Utilities;
-using Telegram.Bot;
+using Anopin.TelegramBot.Database.Models;
 using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
 
 namespace Anopin.TelegramBot.Bot.Services;
 
 public class UserPipeline(
-    long chatId,
-    ITelegramBotClient telegramBot,
+    MessengerPipelineKey pipelineKey,
     ICommandFactory commandFactory,
-    IChatListenerFactory chatListenerFactory,
-    IBotInfoHolder botInfoHolder)
+    IChatListenerFactory chatListenerFactory)
 {
-    public async Task ReceiveUpdate(Update update, CancellationToken cancellationToken)
+    public async Task ReceiveTelegramUpdate(MessengerDispatchContext dispatchContext, Update update,
+        CancellationToken cancellationToken)
     {
         if (update.Message is { } message)
-            await ReceiveAsMessage(message, cancellationToken);
+            await HandleInboundMessageAsync(dispatchContext, TelegramInboundMapper.FromMessage(message),
+                cancellationToken);
         else if (update.CallbackQuery is { } callbackQuery)
-            await ReceiveAsCallback(callbackQuery, cancellationToken);
+            await HandleInboundCallbackAsync(dispatchContext, TelegramInboundMapper.FromCallback(callbackQuery),
+                cancellationToken);
     }
 
-    private async Task ReceiveAsMessage(Message updateMessage, CancellationToken cancellationToken)
+    public Task HandleInboundMessageAsync(MessengerDispatchContext dispatchContext,
+        MessengerInboundMessage updateMessage, CancellationToken cancellationToken) =>
+        ReceiveAsMessage(dispatchContext, updateMessage, cancellationToken);
+
+    public Task HandleInboundCallbackAsync(MessengerDispatchContext dispatchContext,
+        MessengerInboundCallback callbackQuery, CancellationToken cancellationToken) =>
+        ReceiveAsCallback(dispatchContext, callbackQuery, cancellationToken);
+
+    private async Task ReceiveAsMessage(MessengerDispatchContext dispatchContext,
+        MessengerInboundMessage updateMessage, CancellationToken cancellationToken)
     {
-        // Если установлен кастомный листенер (для даты и пр.)
-        var listener = chatListenerFactory.GetListener(chatId);
+        var listener = chatListenerFactory.GetListener(pipelineKey.Platform, pipelineKey.MessengerChatId);
         if (listener != null)
         {
-            await ExecuteCustomListener(listener, updateMessage, cancellationToken);
+            await ExecuteCustomListener(dispatchContext, listener, updateMessage, cancellationToken);
             return;
         }
 
-        // Иначе ищем команды из списка
         var messageCommand = commandFactory.GetMessageFromText(updateMessage.Text.OrEmpty());
         if (messageCommand == null)
             return;
 
-
-        // Если команда найдена - проверяем подписку и выполняем команду
-        if (await CheckUserIsChatMember(cancellationToken) == false)
+        if (await dispatchContext.SubscriptionGate.IsChannelSubscriberAsync(updateMessage.Platform,
+                pipelineKey.MessengerChatId,
+                cancellationToken) == false)
         {
             var subscribeCommand = commandFactory.GetMessageCommand(BotCommands.CheckSubscribe)!;
-            await subscribeCommand.ExecuteFromMessage(updateMessage, cancellationToken);
+            await subscribeCommand.ExecuteFromMessage(dispatchContext, updateMessage, cancellationToken);
             return;
         }
 
-        await messageCommand.ExecuteFromMessage(updateMessage, cancellationToken);
+        await messageCommand.ExecuteFromMessage(dispatchContext, updateMessage, cancellationToken);
     }
 
-    private async Task ReceiveAsCallback(CallbackQuery callbackQuery, CancellationToken cancellationToken)
+    private async Task ReceiveAsCallback(MessengerDispatchContext dispatchContext,
+        MessengerInboundCallback callbackQuery, CancellationToken cancellationToken)
     {
-        var message = callbackQuery.Message;
-
         var callbackData = callbackQuery.Data;
         if (string.IsNullOrEmpty(callbackData))
             return;
 
-        if (await CheckUserIsChatMember(cancellationToken) == false)
+        if (await dispatchContext.SubscriptionGate.IsChannelSubscriberAsync(callbackQuery.Platform,
+                pipelineKey.MessengerChatId,
+                cancellationToken) == false)
         {
             var subscribeCommand = commandFactory.GetCallbackCommand(BotCommands.CheckSubscribe);
-            await telegramBot.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: cancellationToken);
+            await dispatchContext.Transport.AnswerCallbackQueryAsync(callbackQuery.CallbackQueryId,
+                cancellationToken);
 
             if (callbackData != BotCommands.CheckSubscribe)
-                await subscribeCommand!.ExecuteFromCallback(callbackQuery, cancellationToken);
+                await subscribeCommand!.ExecuteFromCallback(dispatchContext, callbackQuery, cancellationToken);
             return;
         }
-
 
         if (callbackData == BotCommands.CheckSubscribe)
         {
             var subscribeCommand = commandFactory.GetCallbackCommand(BotCommands.SuccessSubscribe);
             var startMessage = commandFactory.GetMessageCommand(BotCommands.Start);
-            await subscribeCommand!.ExecuteFromCallback(callbackQuery, cancellationToken);
-            await startMessage!.ExecuteFromMessage(message!, cancellationToken);
+            await subscribeCommand!.ExecuteFromCallback(dispatchContext, callbackQuery, cancellationToken);
+
+            var mappedMessage = new MessengerInboundMessage
+            {
+                Platform = pipelineKey.Platform,
+                MessengerChatId = pipelineKey.MessengerChatId,
+                MessageId = callbackQuery.MessageId,
+                Text = null,
+                Username = null,
+                FirstName = null,
+                LastName = null,
+                IsTextMessage = true
+            };
+            await startMessage!.ExecuteFromMessage(dispatchContext, mappedMessage, cancellationToken);
             return;
         }
 
         var command = callbackData.Split(':', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         var executeCommand = commandFactory.GetCallbackCommand(command.OrEmpty());
         if (executeCommand != null)
-            await executeCommand.ExecuteFromCallback(callbackQuery, cancellationToken);
+            await executeCommand.ExecuteFromCallback(dispatchContext, callbackQuery, cancellationToken);
     }
 
-    private async Task<bool> CheckUserIsChatMember(CancellationToken cancellationToken)
-    {
-        // Проверка подписки
-        if (botInfoHolder.ChannelInfo == null)
-            return true;
-
-        var channelId = botInfoHolder.ChannelInfo.Id;
-        ChatMember chatMember =
-            await telegramBot.GetChatMember(channelId, chatId, cancellationToken: cancellationToken);
-
-        var status = chatMember.Status;
-        bool isSubscriber =
-            status is ChatMemberStatus.Administrator or ChatMemberStatus.Creator or ChatMemberStatus.Member;
-
-        return isSubscriber;
-    }
-
-    private async Task ExecuteCustomListener(IChatCustomPipeline customPipeline, Message message,
+    private async Task ExecuteCustomListener(MessengerDispatchContext dispatchContext,
+        IChatCustomPipeline customPipeline, MessengerInboundMessage message,
         CancellationToken cancellationToken)
     {
-        // Если нет подписки - чистим листенер и выдаём сообщение
-        if (await CheckUserIsChatMember(cancellationToken) == false)
+        if (await dispatchContext.SubscriptionGate.IsChannelSubscriberAsync(message.Platform,
+                pipelineKey.MessengerChatId,
+                cancellationToken) == false)
         {
-            chatListenerFactory.ClearListener(chatId);
+            chatListenerFactory.ClearListener(pipelineKey.Platform, pipelineKey.MessengerChatId);
             var subscribeCommand = commandFactory.GetMessageCommand(BotCommands.CheckSubscribe)!;
-            await subscribeCommand.ExecuteFromMessage(message, cancellationToken);
+            await subscribeCommand.ExecuteFromMessage(dispatchContext, message, cancellationToken);
             return;
         }
-
 
         var result = await customPipeline.ExecutePipeline(message, cancellationToken);
 
@@ -119,11 +124,10 @@ public class UserPipeline(
         {
             var nextCommand = commandFactory.GetMessageCommand(result.NextCommand);
             if (nextCommand != null)
-                await nextCommand.ExecuteFromMessage(message, cancellationToken);
+                await nextCommand.ExecuteFromMessage(dispatchContext, message, cancellationToken);
         }
 
-        // Чистим листенер, если он исполнился!
         if (result.IsExecuted)
-            chatListenerFactory.ClearListener(chatId);
+            chatListenerFactory.ClearListener(pipelineKey.Platform, pipelineKey.MessengerChatId);
     }
 }

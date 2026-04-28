@@ -9,32 +9,30 @@ public class UserService(IUserRepository userRepository) : IUserService
 {
     public async Task<DbUser> GetOrCreateUserFromTgUser(DbUser user, CancellationToken cancellationToken = default)
     {
-        var id = user.Id;
-        var dbUser = await userRepository.GetAsync(id, cancellationToken);
-        if (dbUser != null)
-            return dbUser;
+        var existing =
+            await userRepository.GetByMessengerAsync(user.MessengerPlatform, user.MessengerChatId,
+                cancellationToken);
+        if (existing != null)
+            return existing;
 
-        var newUser = new DbUser()
+        return await userRepository.AddAsync(new DbUser
         {
-            Id = user.Id,
+            MessengerPlatform = user.MessengerPlatform,
+            MessengerChatId = user.MessengerChatId,
             Username = user.Username,
             Firstname = user.Firstname,
             Lastname = user.Lastname
-        };
-
-        return await userRepository.AddAsync(newUser, cancellationToken);
+        }, cancellationToken);
     }
 
     public async Task<DbUser?> FindUser(string nameOrId, CancellationToken cancellationToken = default)
     {
-        if (long.TryParse(nameOrId, out long id))
+        if (long.TryParse(nameOrId, out var id))
             return await userRepository.GetAsync(id, cancellationToken);
 
-
-        var userByName = await userRepository.Query()
-            .FirstOrDefaultAsync(x => x.Username != null && x.Username.Equals(nameOrId),
+        return await userRepository.Query()
+            .FirstOrDefaultAsync(
+                x => x.Username != null && x.Username.Equals(nameOrId),
                 cancellationToken);
-
-        return userByName;
     }
 }

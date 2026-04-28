@@ -1,10 +1,11 @@
 ﻿using System.Text.RegularExpressions;
 using Anopin.TelegramBot.Bot.Commands.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Database.Interfaces;
+using Anopin.TelegramBot.Database.Models;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
-using Telegram.Bot.Types;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 
@@ -13,61 +14,76 @@ public class NotificationCommand(
     IUserRepository userRepository,
     ILogger<IMessageCommand> logger) : IMessageCommand
 {
-    private static bool isExecuted = false;
+    private bool _isExecuting;
 
-    private readonly SemaphoreSlim _semaphoreSlim = new SemaphoreSlim(20, 20);
+    private readonly SemaphoreSlim _semaphoreSlim = new(20, 20);
 
-    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
+    public async Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
-        long chatId = message.Chat.Id;
-        var user = await userRepository.GetAsync(chatId);
-        if (user == null || user.IsAdmin == false)
+        var user = await userRepository.GetByMessengerAsync(message.Platform, message.MessengerChatId,
+            cancellationToken);
+        if (user is not { IsAdmin: true })
             return;
-
 
         var text = message.Text;
         if (string.IsNullOrEmpty(text))
             return;
 
-        if (isExecuted)
+        if (_isExecuting)
         {
-            await botClient.SendMessage(message.Chat, "Уже идет рассылка.",
-                cancellationToken: cancellationToken);
+            await ctx.Transport.SendMessageAsync(message.MessengerChatId, "Уже идет рассылка.", null,
+                BotParseMode.None, cancellationToken);
             return;
         }
 
-        var tasks = new List<Task>();
-        var pattern = @"/send\s+(.+)";
+        const string pattern = @"/send\s+(.+)";
         var match = Regex.Match(text, pattern);
         if (!match.Success)
             return;
 
         string result = match.Groups[1].Value;
-        var users = await userRepository.GetAsync();
-        foreach (var dbUser in users)
+
+        _isExecuting = true;
+        try
         {
-            tasks.Add(SendMessageToUser(dbUser.Id, result));
-            await Task.Delay(10, cancellationToken);
+            var tasks = new List<Task>();
+            var users = await userRepository.GetAsync();
+            foreach (var dbUser in users)
+            {
+                tasks.Add(SendMessageToUser(dbUser, result));
+                await Task.Delay(10, cancellationToken);
+            }
+
+            await Task.WhenAll(tasks);
+
+            var completed = tasks.Count(x => x.IsCompletedSuccessfully);
+            var faulted = tasks.Count(x => x.IsFaulted);
+            var count = tasks.Count;
+            await ctx.Transport.SendMessageAsync(message.MessengerChatId,
+                $"Отправлено {count} сообщений, из них успешно: {completed}, неудачно: {faulted} ",
+                null, BotParseMode.None, cancellationToken);
         }
-
-        await Task.WhenAll(tasks);
-
-        var completed = tasks.Count(x => x.IsCompletedSuccessfully);
-        var faulted = tasks.Count(x => x.IsFaulted);
-        var count = tasks.Count;
-        await botClient.SendMessage(message.Chat,
-            $"Отправлено {count} сообщений, из них успешно: {completed}, неудачно: {faulted} ",
-            cancellationToken: cancellationToken);
+        finally
+        {
+            _isExecuting = false;
+        }
     }
 
-
-    private async Task SendMessageToUser(long userId, string message)
+    private async Task SendMessageToUser(DbUser dbUser, string messageText)
     {
         await _semaphoreSlim.WaitAsync();
 
         try
         {
-            await botClient.SendMessage(userId, message);
+            if (dbUser.MessengerPlatform != MessengerPlatform.Telegram)
+            {
+                logger.LogInformation("Рассылка: пользователь {Id} пропущен (платформа {Platform}).", dbUser.Id,
+                    dbUser.MessengerPlatform);
+                return;
+            }
+
+            await botClient.SendMessage(dbUser.MessengerChatId, messageText);
             await Task.Delay(33);
         }
         catch (ApiRequestException ex) when (ex.ErrorCode == 429)
@@ -77,11 +93,11 @@ public class NotificationCommand(
 
             try
             {
-                await botClient.SendMessage(userId, message);
+                await botClient.SendMessage(dbUser.MessengerChatId, messageText);
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Error when send message to {user}", userId);
+                logger.LogError(e, "Error when send message to {user}", dbUser.MessengerChatId);
             }
         }
         finally

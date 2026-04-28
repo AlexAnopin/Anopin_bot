@@ -1,4 +1,5 @@
 ﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Anopin.TelegramBot.Database.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,15 +15,14 @@ internal sealed class Receiver(
     ILogger<IUpdateHandler> logger,
     IUpdateParser updateParser,
     IUserRepository userRepository,
-    IServiceProvider serviceProvider) : IUpdateHandler
+    IServiceProvider serviceProvider,
+    ICommandFactory commandFactory,
+    IChatListenerFactory chatListenerFactory) : IUpdateHandler
 {
-    private readonly Dictionary<long, UserPipeline> _pipelines = new(128);
-
     public async Task HandleErrorAsync(ITelegramBotClient botClient, Exception exception, HandleErrorSource source,
         CancellationToken cancellationToken)
     {
         logger.LogError(exception, "Handling error [{type}]", source);
-
 
         switch (exception)
         {
@@ -52,7 +52,8 @@ internal sealed class Receiver(
             messageInfo.Username,
             messageInfo.ChatId);
 
-        var user = await userRepository.GetAsync(messageInfo.ChatId);
+        var user = await userRepository.GetByMessengerAsync(messageInfo.Platform, messageInfo.ChatId,
+            cancellationToken);
 
         if (user != null)
         {
@@ -62,23 +63,13 @@ internal sealed class Receiver(
             user.Username = messageInfo.Username ?? user.Username;
             await userRepository.UpdateAsync(user);
         }
-        
-        var pipeline = GetOrCreateUserPipeline(botClient, messageInfo.ChatId);
-        await pipeline.ReceiveUpdate(update, cancellationToken);
+
+        var dispatchContext = new MessengerDispatchContext(
+            serviceProvider.GetRequiredService<TelegramMessengerTransport>(),
+            serviceProvider.GetRequiredService<ISubscriptionGate>());
+
+        var key = new MessengerPipelineKey(messageInfo.Platform, messageInfo.ChatId);
+        var pipeline = new UserPipeline(key, commandFactory, chatListenerFactory);
+        await pipeline.ReceiveTelegramUpdate(dispatchContext, update, cancellationToken);
     }
-
-    private UserPipeline CreateUserPipeline(ITelegramBotClient bot, long chatId)
-    {
-        var info = serviceProvider.GetRequiredService<IBotInfoHolder>();
-        var factory = serviceProvider.GetRequiredService<ICommandFactory>();
-        var chatFactory = serviceProvider.GetRequiredService<IChatListenerFactory>();
-
-        var pipeline = new UserPipeline(chatId, bot, factory, chatFactory, info);
-
-        _pipelines[chatId] = pipeline;
-        return pipeline;
-    }
-
-    private UserPipeline GetOrCreateUserPipeline(ITelegramBotClient botClient, long chatId) =>
-        _pipelines.TryGetValue(chatId, out var pipeline) ? pipeline : CreateUserPipeline(botClient, chatId);
 }

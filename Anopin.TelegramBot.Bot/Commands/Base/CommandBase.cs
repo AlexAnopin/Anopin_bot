@@ -1,28 +1,25 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
-using Telegram.Bot.Types.ReplyMarkups;
+using Anopin.TelegramBot.Bot.Messaging;
 
 namespace Anopin.TelegramBot.Bot.Commands.Base;
 
-public abstract class CommandBase(ITelegramBotClient bot) : IMessageCommand
+public abstract class CommandBase : IMessageCommand
 {
-    protected ITelegramBotClient Bot { get; private set; } = bot;
+    protected virtual BotParseMode ParseMode => BotParseMode.None;
 
-    protected virtual ParseMode ParseMode { get; } = ParseMode.None;
-
-
-    public virtual async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
+    public virtual async Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
         string textMessage = await GetMessageText(message, cancellationToken);
-        ReplyMarkup reply = await GetReplyMarkup(message, cancellationToken);
+        BotKeyboard? reply = await GetReplyMarkup(message, cancellationToken);
 
-        await Bot.SendMessage(message.Chat, textMessage, parseMode: ParseMode, replyMarkup: reply,
-            cancellationToken: cancellationToken);
+        await ctx.Transport.SendMessageAsync(message.MessengerChatId, textMessage, reply, ParseMode,
+            cancellationToken);
     }
 
+    protected abstract Task<string> GetMessageText(MessengerInboundMessage? message,
+        CancellationToken cancellationToken);
 
-    protected abstract Task<string> GetMessageText(Message? message, CancellationToken cancellationToken);
-    protected abstract ValueTask<ReplyMarkup> GetReplyMarkup(Message message, CancellationToken cancellationToken);
+    protected abstract ValueTask<BotKeyboard?> GetReplyMarkup(MessengerInboundMessage message,
+        CancellationToken cancellationToken);
 }

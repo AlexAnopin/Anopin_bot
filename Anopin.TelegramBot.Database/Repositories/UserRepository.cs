@@ -17,4 +17,10 @@ internal sealed class UserRepository(DatabaseContext database) :
 
         return allUsers;
     }
+
+    public async Task<DbUser?> GetByMessengerAsync(MessengerPlatform platform, long messengerChatId,
+        CancellationToken cancellationToken = default) =>
+        await Query()
+            .FirstOrDefaultAsync(u => u.MessengerPlatform == platform && u.MessengerChatId == messengerChatId,
+                cancellationToken);
 }

@@ -1,6 +1,9 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Base;
+using Anopin.TelegramBot.Bot.Commands.Interfaces;
 using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Utilities;
+using Anopin.TelegramBot.Database.Models;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -11,14 +14,25 @@ namespace Anopin.TelegramBot.Bot.Commands.Implementation;
 
 public class StartMessageCommand(
     ITelegramBotClient telegramBot,
-    IChatListenerFactory chatListenerFactory) : CallbackCommandBase(telegramBot)
+    IChatListenerFactory chatListenerFactory) : CallbackCommandBase
 {
-    protected override ParseMode ParseMode => ParseMode.Html;
+    protected override BotParseMode ParseMode => BotParseMode.Html;
 
-    public override async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
+    public override async Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
+        chatListenerFactory.ClearListener(message.Platform, message.MessengerChatId);
+
+        if (message.Platform != MessengerPlatform.Telegram)
+        {
+            var text = await GetMessageText(message, cancellationToken);
+            var kb = await GetReplyMarkup(message, cancellationToken);
+            await ctx.Transport.SendMessageAsync(message.MessengerChatId, text, kb, BotParseMode.Html,
+                cancellationToken);
+            return;
+        }
+
         const string path = "./resources/start-photo.jpg";
-        chatListenerFactory.ClearListener(message.Chat.Id);
 
         if (File.Exists(path))
         {
@@ -26,29 +40,35 @@ public class StartMessageCommand(
             var fileInfo = InputFile.FromStream(fileStream, "start-picture");
 
             string textMessage = await GetMessageText(message, cancellationToken);
-            ReplyMarkup reply = await GetReplyMarkup(message, cancellationToken);
+            var reply = await GetTelegramReplyKeyboard();
 
-            await Bot.SendPhoto(message.Chat, fileInfo, caption: textMessage, parseMode: ParseMode.Html,
+            await telegramBot.SendPhoto(message.MessengerChatId, fileInfo, caption: textMessage,
+                parseMode: Telegram.Bot.Types.Enums.ParseMode.Html,
                 replyMarkup: reply,
                 cancellationToken: cancellationToken);
         }
         else
         {
-            await base.ExecuteFromMessage(message, cancellationToken);
+            await base.ExecuteFromMessage(ctx, message, cancellationToken);
         }
     }
 
-    protected override async Task<string> GetMessageText(Message? data, CancellationToken cancellationToken)
+    protected override async Task<string> GetMessageText(MessengerInboundMessage? data,
+        CancellationToken cancellationToken)
     {
         var userName = string.Empty;
 
-        if (data != null)
+        if (data != null && data.Platform == MessengerPlatform.Telegram)
         {
-            var user = await Bot.GetChat(data.Chat, cancellationToken: cancellationToken);
+            var user = await telegramBot.GetChat(data.MessengerChatId, cancellationToken: cancellationToken);
             userName = user.FirstName ?? user.Username ?? string.Empty;
-            chatListenerFactory.ClearListener(data.Chat.Id);
+            chatListenerFactory.ClearListener(data.Platform, data.MessengerChatId);
         }
-
+        else if (data != null)
+        {
+            userName = data.FirstName ?? data.Username ?? string.Empty;
+            chatListenerFactory.ClearListener(data.Platform, data.MessengerChatId);
+        }
 
         var textMessage = "Это бот нумеролога Анопиной Юлии. Меня зовут Эна.\n\n";
         if (!string.IsNullOrEmpty(userName))
@@ -63,8 +83,20 @@ public class StartMessageCommand(
         return textMessage;
     }
 
-    protected override ValueTask<ReplyMarkup> GetReplyMarkup(Message message,
+    protected override ValueTask<BotKeyboard?> GetReplyMarkup(MessengerInboundMessage message,
         CancellationToken cancellationToken)
+    {
+        var kb = new BotKeyboard();
+        kb.Add(new BotCallbackButton(BotCommands.CalculationText, BotCommands.Calculation));
+        kb.NewRow();
+        kb.Add(new BotCallbackButton(BotCommands.ListServicesText, BotCommands.ListServices));
+        kb.NewRow();
+        kb.Add(new BotCallbackButton(BotCommands.PolicyText, BotCommands.Policy));
+
+        return new ValueTask<BotKeyboard?>(kb);
+    }
+
+    private static ValueTask<ReplyKeyboardMarkup> GetTelegramReplyKeyboard()
     {
         var keyboardReply = new ReplyKeyboardMarkup();
         keyboardReply.AddButton(new KeyboardButton(BotCommands.CalculationText))
@@ -75,6 +107,6 @@ public class StartMessageCommand(
 
         keyboardReply.ResizeKeyboard = true;
         keyboardReply.IsPersistent = true;
-        return new ValueTask<ReplyMarkup>(keyboardReply);
+        return new ValueTask<ReplyKeyboardMarkup>(keyboardReply);
     }
 }

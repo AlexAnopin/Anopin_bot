@@ -1,26 +1,25 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Database.Interfaces;
 using Anopin.TelegramBot.UseCases.Services.Interfaces;
-using Telegram.Bot;
-using Telegram.Bot.Types;
 
 namespace Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 
 public class ClearCalculationCommand(
-    ITelegramBotClient botClient,
     IUserRepository userRepository,
     IUserBalanceService balanceService
 ) : IMessageCommand
 {
-    public async Task ExecuteFromMessage(Message message, CancellationToken cancellationToken)
+    public async Task ExecuteFromMessage(MessengerDispatchContext ctx, MessengerInboundMessage message,
+        CancellationToken cancellationToken)
     {
-        long chatId = message.Chat.Id;
-        var user = await userRepository.GetAsync(chatId, cancellationToken);
-        if (user == null || user.IsAdmin == false)
+        var user = await userRepository.GetByMessengerAsync(message.Platform, message.MessengerChatId,
+            cancellationToken);
+        if (user is not { IsAdmin: true })
             return;
 
         await balanceService.ResetUsersBalance(cancellationToken);
-        await botClient.SendMessage(message.Chat, "Обновлены попытки для всех.",
-            cancellationToken: cancellationToken);
+        await ctx.Transport.SendMessageAsync(message.MessengerChatId, "Обновлены попытки для всех.", null,
+            BotParseMode.None, cancellationToken);
     }
 }

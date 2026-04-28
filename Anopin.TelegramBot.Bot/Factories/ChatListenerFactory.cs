@@ -1,18 +1,21 @@
 ﻿using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
+using Anopin.TelegramBot.Database.Models;
 
 namespace Anopin.TelegramBot.Bot.Factories;
 
 public class ChatListenerFactory : IChatListenerFactory
 {
-    private readonly Dictionary<long, IChatCustomPipeline> _listeners = new(128);
+    private readonly Dictionary<MessengerPipelineKey, IChatCustomPipeline> _listeners = new(128);
 
-    public void SetListener(long chatId, IChatCustomPipeline chatCustomPipeline) =>
-        _listeners[chatId] = chatCustomPipeline;
+    public void SetListener(MessengerPlatform platform, long messengerChatId,
+        IChatCustomPipeline chatCustomPipeline) =>
+        _listeners[new MessengerPipelineKey(platform, messengerChatId)] = chatCustomPipeline;
 
-    public void ClearListener(long chatId) =>
-        _listeners.Remove(chatId);
+    public void ClearListener(MessengerPlatform platform, long messengerChatId) =>
+        _listeners.Remove(new MessengerPipelineKey(platform, messengerChatId));
 
-    public IChatCustomPipeline? GetListener(long chatId) =>
-        _listeners.GetValueOrDefault(chatId);
+    public IChatCustomPipeline? GetListener(MessengerPlatform platform, long messengerChatId) =>
+        _listeners.GetValueOrDefault(new MessengerPipelineKey(platform, messengerChatId));
 }

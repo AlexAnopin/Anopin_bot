@@ -1,33 +1,40 @@
 ﻿using Anopin.TelegramBot.Bot.Commands.Interfaces;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.ReplyMarkups;
+using Anopin.TelegramBot.Bot.Messaging;
 
 namespace Anopin.TelegramBot.Bot.Commands.Base;
 
-public abstract class CallbackCommandBase(ITelegramBotClient botClient) : CommandBase(botClient), ICallbackCommand
+public abstract class CallbackCommandBase : CommandBase, ICallbackCommand
 {
-    public virtual async Task ExecuteFromCallback(CallbackQuery callback, CancellationToken cancellationToken = default)
+    public virtual async Task ExecuteFromCallback(MessengerDispatchContext ctx, MessengerInboundCallback callback,
+        CancellationToken cancellationToken = default)
     {
-        if (callback.Message is not { } message)
-            return;
-
-        // костыль, чтобы передать callback data
-        // message.AuthorSignature = callback.Data;
-
-        var textMessage = await GetMessageText(message, cancellationToken);
-        var reply = await GetReplyMarkup(message, cancellationToken);
-        if (reply is InlineKeyboardMarkup inlineKeyboard)
+        var envelope = new MessengerInboundMessage
         {
-            await Bot.EditMessageText(message.Chat, message.MessageId, textMessage, parseMode: ParseMode,
-                replyMarkup: inlineKeyboard,
-                cancellationToken: cancellationToken);
+            Platform = callback.Platform,
+            MessengerChatId = callback.MessengerChatId,
+            MessageId = callback.MessageId,
+            Text = null,
+            Username = null,
+            FirstName = null,
+            LastName = null,
+            IsTextMessage = true
+        };
+
+        var textMessage = await GetMessageText(envelope, cancellationToken);
+        var reply = await GetReplyMarkup(envelope, cancellationToken);
+
+        var hasKeyboard = reply is { Rows.Count: > 0 };
+
+        if (hasKeyboard)
+        {
+            await ctx.Transport.EditMessageTextAsync(callback.MessengerChatId, callback.MessageId, textMessage, reply,
+                ParseMode, cancellationToken);
         }
         else
         {
-            await Bot.DeleteMessage(message.Chat, message.MessageId, cancellationToken: cancellationToken);
-            await Bot.SendMessage(message.Chat, textMessage, parseMode: ParseMode, replyMarkup: reply,
-                cancellationToken: cancellationToken);
+            await ctx.Transport.DeleteMessageAsync(callback.MessengerChatId, callback.MessageId, cancellationToken);
+            await ctx.Transport.SendMessageAsync(callback.MessengerChatId, textMessage, reply, ParseMode,
+                cancellationToken);
         }
     }
 }

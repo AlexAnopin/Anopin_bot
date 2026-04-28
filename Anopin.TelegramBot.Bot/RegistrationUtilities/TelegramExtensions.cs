@@ -3,6 +3,7 @@ using Anopin.TelegramBot.Bot.Commands.Implementation.Admin;
 using Anopin.TelegramBot.Bot.CustomElements;
 using Anopin.TelegramBot.Bot.Factories;
 using Anopin.TelegramBot.Bot.Factories.Interfaces;
+using Anopin.TelegramBot.Bot.Messaging;
 using Anopin.TelegramBot.Bot.Services;
 using Anopin.TelegramBot.Bot.Services.Interfaces;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,10 @@ public static class TelegramExtensions
         IConfiguration configurationManager)
     {
         serviceCollection.Configure<BotOptions>(configurationManager.GetSection(BotOptions.Section));
+
+        serviceCollection.AddSingleton<TelegramMessengerTransport>();
+
+        serviceCollection.AddSingleton<ISubscriptionGate, SubscriptionGateComposite>();
 
         serviceCollection.AddSingleton<IRestartService, RestartService>();
         serviceCollection.AddSingleton<ITelegramBotClient, TelegramBotClient>(ctx =>
@@ -54,8 +59,6 @@ public static class TelegramExtensions
     private static IServiceCollection AddBotCommands(this IServiceCollection serviceCollection)
     {
         serviceCollection.AddScoped<ICommandFactory, CommandFactory>();
-
-
         serviceCollection.AddScoped<StartMessageCommand>();
         serviceCollection.AddScoped<ServicesCommand>();
         serviceCollection.AddScoped<CalculationCommand>();
@@ -76,7 +79,7 @@ public static class TelegramExtensions
         serviceCollection.AddSingleton<IBotInfoSetter, BotInfo>();
         serviceCollection.AddSingleton<IBotInfoHolder>(sp => sp.GetRequiredService<IBotInfoSetter>());
         
-        serviceCollection.AddScoped<IChatListenerFactory, ChatListenerFactory>();
+        serviceCollection.AddSingleton<IChatListenerFactory, ChatListenerFactory>();
         serviceCollection.AddScoped<IUpdateParser, UpdateParser>();
         serviceCollection.AddScoped<IMarkdownEscape, MarkdownEscape>();
         serviceCollection.AddScoped<IUpdateHandler, Receiver>();
